@@ -1,0 +1,109 @@
+{
+  "_doc": "Todo el nivel sale de este archivo. x en píxeles. En 'encounters', x es donde se traba la cámara. Spawns: tipo@lado (r derecha, l izquierda, top cae de arriba, air vuela).",
+  "length": 5760,
+  "zones": [
+    { "x": 0,    "name": "LA CUADRA",              "bg": "zone1" },
+    { "x": 1760, "name": "LA AVENIDA",             "bg": "zone2" },
+    { "x": 3640, "name": "EL CLUB SOCIAL",         "bg": "zone3" }
+  ],
+  "checkpoints": [0, 1760, 2780, 3640, 5040],
+
+  "platforms": [
+    { "x": 470,  "y": 140, "w": 72,  "style": "awning" },
+    { "x": 980,  "y": 140, "w": 64,  "style": "balcony" },
+    { "x": 1180, "y": 140, "w": 64,  "style": "balcony" },
+    { "x": 1180, "y": 98,  "w": 52,  "style": "balcony" },
+    { "x": 1560, "y": 142, "w": 80,  "style": "awning" },
+    { "x": 2120, "y": 142, "w": 70,  "style": "crates" },
+    { "x": 2420, "y": 138, "w": 96,  "style": "scaffold" },
+    { "x": 2490, "y": 96,  "w": 60,  "style": "scaffold" },
+    { "x": 3000, "y": 140, "w": 56,  "style": "awning" },
+    { "x": 3930, "y": 140, "w": 80,  "style": "scaffold" },
+    { "x": 4300, "y": 142, "w": 60,  "style": "crates" },
+    { "x": 4520, "y": 138, "w": 80,  "style": "awning" },
+    { "x": 4800, "y": 140, "w": 70,  "style": "scaffold" },
+    { "x": 5420, "y": 140, "w": 60,  "style": "crates" }
+  ],
+
+  "npcs": [
+    { "x": 150,  "who": "npc1", "lines": ["¡{hero1}! ¡SE LLEVARON TU TORTA PARA ALLÁ! →", "DISPARÁ, SALTÁ Y NO TE OLVIDES LAS GRANADAS."] },
+    { "x": 1830, "who": "npc2", "lines": ["TE FÍO LO QUE QUIERAS, PERO RECUPERÁ ESA TORTA.", "OJO CON LOS MOTOCHORROS: ¡SALTALOS!"] },
+    { "x": 3720, "who": "npc1", "lines": ["EL CLUB ESTÁ TOMADO. ¡HAY OLOR A ASADO!", "APUNTÁ PARA ARRIBA CONTRA LAS PALOMAS."] }
+  ],
+
+  "hostages": [
+    { "x": 640,  "who": "friend1", "gives": "metralla", "line": "¡GRACIAS! TOMÁ LA METRALLA, USALA CON CARIÑO." },
+    { "x": 1960, "who": "friend2", "gives": "escopeta", "line": "ME ATARON POR PEDIR FERNET CON MUCHO HIELO." },
+    { "x": 2840, "who": "friend3", "gives": "chori",    "line": "GUARDÉ UN CHORI. SÍ, EN EL BOLSILLO." },
+    { "x": 3830, "who": "friend4", "gives": "canita",   "line": "ESTA CAÑITA SOBRÓ DE NAVIDAD." },
+    { "x": 5100, "who": "friend5", "gives": "metralla", "line": "¡DALE QUE LA TORTA ESTÁ ADELANTE!" }
+  ],
+
+  "pickups": [
+    { "x": 1585, "y": 130, "type": "grenades" },
+    { "x": 2515, "y": 86,  "type": "life" },
+    { "x": 3520, "y": 170, "type": "chori" },
+    { "x": 5140, "y": 170, "type": "chori" },
+    { "x": 5180, "y": 170, "type": "grenades" }
+  ],
+
+  "encounters": [
+    { "x": 300, "waves": [
+      ["grunt@r", "grunt@r"],
+      ["grunt@r", "grunt@r", "grunt@r"],
+      ["grunt@r", "grunt@l", "grunt@r"],
+      ["runner@r", "grunt@r", "grunt@r", "grunt@l"]
+    ] },
+    { "x": 880, "waves": [
+      ["thrower@top", "grunt@r", "grunt@r"],
+      ["grunt@r", "runner@r", "grunt@l", "grunt@r"],
+      ["thrower@top", "thrower@r", "grunt@r", "grunt@r"],
+      ["runner@l", "runner@r", "grunt@top", "grunt@r"],
+      ["thrower@top", "grunt@r", "grunt@l", "runner@r", "grunt@r"]
+    ] },
+    { "x": 1360, "waves": [
+      ["pigeon@air", "grunt@r", "grunt@r"],
+      ["pigeon@air", "pigeon@air", "runner@r", "runner@l"],
+      ["grunt@top", "grunt@top", "thrower@r", "grunt@l", "grunt@r"],
+      ["bouncer@r", "grunt@r", "grunt@l"],
+      ["pigeon@air", "runner@r", "grunt@r", "grunt@r", "thrower@top"]
+    ] },
+    { "x": 2040, "waves": [
+      ["moto@r", "grunt@r", "grunt@r"],
+      ["moto@r", "thrower@top", "grunt@r", "grunt@l"],
+      ["moto@l", "moto@r", "runner@r", "grunt@r"],
+      ["pigeon@air", "grunt@top", "grunt@r", "thrower@r"],
+      ["moto@r", "bouncer@r", "grunt@l", "runner@r"]
+    ] },
+    { "x": 2360, "waves": [
+      ["thrower@top", "thrower@top", "grunt@r", "grunt@r"],
+      ["bouncer@r", "pigeon@air", "pigeon@air"],
+      ["grunt@l", "grunt@r", "runner@l", "runner@r", "thrower@top"],
+      ["moto@r", "grunt@top", "grunt@top", "grunt@r"],
+      ["bouncer@r", "bouncer@l", "thrower@top", "grunt@r"]
+    ] },
+    { "x": 3060, "boss": "bus" },
+    { "x": 3880, "waves": [
+      ["pigeon@air", "pigeon@air", "pigeon@air", "grunt@r"],
+      ["runner@r", "runner@l", "runner@r", "grunt@top"],
+      ["thrower@top", "pigeon@air", "bouncer@r", "grunt@l"],
+      ["moto@r", "grunt@r", "grunt@r", "thrower@r", "pigeon@air"],
+      ["bouncer@r", "runner@l", "grunt@top", "grunt@top"]
+    ] },
+    { "x": 4340, "waves": [
+      ["grunt@top", "grunt@top", "grunt@top", "grunt@r", "grunt@l"],
+      ["thrower@top", "thrower@top", "runner@r", "runner@r"],
+      ["moto@r", "moto@l", "pigeon@air", "pigeon@air", "grunt@r"],
+      ["bouncer@r", "thrower@r", "grunt@l", "grunt@r", "runner@l"],
+      ["bouncer@l", "pigeon@air", "grunt@top", "grunt@r", "grunt@r"]
+    ] },
+    { "x": 4700, "waves": [
+      ["bouncer@r", "bouncer@r", "grunt@l"],
+      ["moto@r", "moto@r", "thrower@top", "thrower@top"],
+      ["runner@r", "runner@l", "runner@r", "runner@l", "pigeon@air"],
+      ["grunt@r", "grunt@r", "grunt@l", "grunt@top", "thrower@r", "pigeon@air"],
+      ["bouncer@r", "bouncer@l", "moto@r", "grunt@r", "grunt@l"]
+    ] },
+    { "x": 5360, "boss": "grill" }
+  ]
+}

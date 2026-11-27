@@ -1,0 +1,205 @@
+extends Node2D
+## HUD y pantallas completas.
+
+const CharSkin := preload("res://scripts/actors/skin.gd")
+const Player := preload("res://scripts/actors/player.gd")
+const SKY_TEX := preload("res://assets/gen/sky.png")
+const SKYLINE_TEX := preload("res://assets/gen/skyline.png")
+const STREET_TEX := preload("res://assets/gen/zone1.png")
+const INK := Color("16101e")
+const YELLOW := Color("ffe066")
+const SKY := Color("7ac6f0")
+const RED := Color("ff7b6b")
+
+var main: Node2D
+
+func _blink(rate := 2.5) -> bool:
+	return int(main.total_time * rate) % 2 == 0
+
+func _draw() -> void:
+	match main.state:
+		"title":
+			_title()
+		"story":
+			_story()
+		"play":
+			_hud()
+		"pause":
+			_hud()
+			_shade(0.6)
+			Txt.draw(self, "PAUSA", Vector2(192, 70), YELLOW, 3, 1)
+			_controls(112)
+			Txt.draw(self, "START / ESC PARA SEGUIR · M SILENCIO", Vector2(192, 180), Color.WHITE, 1, 1)
+		"gameover":
+			_hud()
+			_shade(0.75)
+			Txt.draw(self, "¿SEGUIMOS?", Vector2(192, 50), YELLOW, 3, 1)
+			Txt.draw(self, str(ceili(main.CONTINUE_SECONDS - main.state_time)), Vector2(192, 90), Color.WHITE, 5, 1)
+			Txt.draw(self, "LA TORTA NO SE RESCATA SOLA", Vector2(192, 148), SKY, 1, 1)
+			if _blink():
+				Txt.draw(self, "APRETÁ DISPARO PARA CONTINUAR", Vector2(192, 168), Color.WHITE, 1, 1)
+		"victory":
+			_victory()
+
+func _shade(alpha: float) -> void:
+	draw_rect(Rect2(0, 0, 384, 216), Color(0.05, 0.02, 0.1, alpha))
+
+func _backdrop(scroll: float) -> void:
+	draw_texture(SKY_TEX, Vector2.ZERO)
+	var offset := -fmod(roundf(scroll * 0.25), 768.0)
+	for i in 2:
+		draw_texture(SKYLINE_TEX, Vector2(offset + i * 768.0, 0))
+
+func _title() -> void:
+	var scroll := pingpong(main.total_time * 18.0, 1300.0)
+	_backdrop(scroll)
+	draw_texture(STREET_TEX, Vector2(-roundf(scroll), 0))
+	_shade(0.45)
+	var bob := roundf(sin(main.total_time * 2.0) * 2.0)
+	Txt.draw(self, Data.fmt(Data.game.title), Vector2(192, 14 + bob), YELLOW, 4, 1)
+	Txt.draw(self, Data.fmt(Data.game.subtitle), Vector2(192, 54), RED, 2, 1)
+	CharSkin.draw(self, Data.game, "hero1", "run", main.total_time, 1, Vector2(42, 132), Color.WHITE, 2)
+	CharSkin.draw(self, Data.game, "hero2", "run", main.total_time + 0.2, -1, Vector2(342, 132), Color.WHITE, 2)
+	if _blink():
+		Txt.draw(self, "APRETÁ DISPARO PARA JUGAR", Vector2(192, 98), Color.WHITE, 1, 1)
+	_controls(140)
+
+func _controls(y: float) -> void:
+	draw_rect(Rect2(34, y - 5, 316, 60), Color(0.05, 0.02, 0.1, 0.82))
+	var rows := [["", "MOVER", "DISPARO", "SALTO", "GRANADA"],
+		["TECLADO 1", "W A S D", "J", "K", "L"],
+		["TECLADO 2", "FLECHAS", "Z / ,", "X / .", "C / -"],
+		["JOYSTICK", "PALANCA", "X", "A", "B"]]
+	var columns := [44, 122, 196, 250, 300]
+	for r in rows.size():
+		for c in columns.size():
+			Txt.draw(self, rows[r][c].to_upper(), Vector2(columns[c], y + r * 13), SKY if r == 0 or c == 0 else Color.WHITE)
+
+func story_duration() -> float:
+	var chars := 0
+	for line: String in Data.game.story:
+		chars += Data.fmt(line).length()
+	return chars / 38.0
+
+func _story() -> void:
+	_backdrop(0.0)
+	_shade(0.7)
+	var budget := int(main.state_time * 38.0)
+	var y := 16.0
+	for paragraph: String in Data.game.story:
+		for line in Txt.wrap(Data.fmt(paragraph), 330):
+			Txt.draw(self, line.left(maxi(budget, 0)), Vector2(27, y), Color.WHITE)
+			budget -= line.length() + 1
+			y += Txt.LINE
+		y += 7
+	CharSkin.draw(self, Data.game, "boss_final", "idle", main.total_time, -1, Vector2(328, 162), Color.WHITE, 2)
+	for i in 2:
+		var x := 52.0 + i * 100.0
+		var color := SKY if i == 0 else RED
+		if i < main.session.players.size():
+			CharSkin.draw(self, Data.game, "hero%d" % (i + 1), "idle", main.total_time, 1, Vector2(x, 162), Color.WHITE, 2)
+			Txt.draw(self, Data.char_name("hero%d" % (i + 1)), Vector2(x, 166), color, 1, 1)
+			Txt.draw(self, Controls.label(main.session.players[i].source), Vector2(x, 178), Color.WHITE, 1, 1)
+		elif _blink(1.5):
+			Txt.draw(self, "J%d: APRETÁ" % (i + 1), Vector2(x, 130), color, 1, 1)
+			Txt.draw(self, "DISPARO", Vector2(x, 142), color, 1, 1)
+	if main.state_time > story_duration() and _blink():
+		Txt.draw(self, "J1: DISPARO PARA EMPEZAR", Vector2(192, 198), YELLOW, 1, 1)
+
+func _hud() -> void:
+	var world: Node2D = main.world
+	if world == null:
+		return
+	for i in 2:
+		var left := i == 0
+		var x := 5.0 if left else 379.0
+		var align := 0 if left else 2
+		var color := SKY if left else RED
+		if i >= world.players.size():
+			if _blink(1.2):
+				Txt.draw(self, "J2: APRETÁ DISPARO", Vector2(x, 4), color, 1, align)
+			continue
+		var p: Variant = world.players[i]
+		Txt.draw(self, Data.char_name(p.char_id), Vector2(x, 4), color, 1, align)
+		if p.out:
+			Txt.draw(self, "SIN VIDAS", Vector2(x, 15), Color.WHITE, 1, align)
+			if world.players.size() > 1 and _blink():
+				Txt.draw(self, "DISPARO: PEDIR VIDA", Vector2(x, 26), YELLOW, 1, align)
+			continue
+		Txt.draw(self, "♥".repeat(maxi(p.hp, 0)) + "  VIDAS %d" % p.lives, Vector2(x, 15), Color("ff5a6e") if p.hp < 2 else Color.WHITE, 1, align)
+		var weapon: String = Player.WEAPONS[p.weapon].label
+		if p.weapon != "pistola":
+			weapon += " %d" % p.ammo
+		Txt.draw(self, "%s  G %d" % [weapon, p.grenades], Vector2(x, 26), YELLOW, 1, align)
+		Txt.draw(self, "%06d" % p.record.score, Vector2(x, 37), Color.WHITE, 1, align)
+	var boss: Variant = world.boss
+	if boss != null:
+		Txt.draw(self, boss.title(), Vector2(192, 193), Color.WHITE, 1, 1)
+		draw_rect(Rect2(91, 204, 202, 8), INK)
+		draw_rect(Rect2(92, 205, 200, 6), Color("4a2a3a"))
+		draw_rect(Rect2(92, 205, roundf(200.0 * boss.hp / boss.max_hp), 6), Color("ff5a4a"))
+	if world.banner_time > 0.0:
+		var y := 58.0
+		for line in Txt.wrap(world.banner, 180, 2):
+			Txt.draw(self, line, Vector2(192, y), YELLOW, 2, 1)
+			y += 22
+		for line in Txt.wrap(world.banner_sub, 300):
+			Txt.draw(self, line, Vector2(192, y + 2), Color.WHITE, 1, 1)
+			y += Txt.LINE
+	if world.go_time > 0.0 and world.encounter.is_empty() and _blink(4.0):
+		Txt.draw(self, "DALE →", Vector2(376, 70), YELLOW, 2, 2)
+
+func _victory() -> void:
+	var t: float = main.state_time
+	var clock: float = main.total_time
+	_backdrop(clock * 20.0)
+	_shade(0.5)
+	draw_rect(Rect2(0, 168, 384, 48), Color("5a3d4e"))
+	draw_rect(Rect2(0, 168, 384, 3), Color("8a6444"))
+	var guests := ["friend1", "friend2", "friend3", "friend4", "friend5", "boss_final", "boss_bus", "npc1", "npc2"]
+	for i in guests.size():
+		var x := 20.0 + i * 43.0
+		var hop := roundf(maxf(sin(clock * 6.0 + i * 1.7), 0.0) * 5.0)
+		CharSkin.draw(self, Data.game, guests[i], "idle", clock + i, 1 if x < 192 else -1, Vector2(x, 160 - hop))
+	_cake(Vector2(192, 196))
+	CharSkin.draw(self, Data.game, "hero1", "jump" if _blink(2.0) else "idle", clock, 1, Vector2(120, 204), Color.WHITE, 2)
+	if main.session.players.size() > 1:
+		CharSkin.draw(self, Data.game, "hero2", "idle", clock, -1, Vector2(264, 204), Color.WHITE, 2)
+	var title := Data.fmt(Data.game.party.headline)
+	var scale := 3 if Txt.width(title, 3) <= 374 else 2
+	var y := 6.0
+	for line in Txt.wrap(title, 374, scale):
+		Txt.draw(self, line, Vector2(192, y), YELLOW if _blink(3.0) else Color("ff9a6b"), scale, 1)
+		y += 10 * scale
+	var messages: Array = Data.game.party.messages
+	y += 4
+	for line in Txt.wrap(Data.fmt(messages[int(t / 4.0) % messages.size()]), 340):
+		Txt.draw(self, line, Vector2(192, y), Color.WHITE, 1, 1)
+		y += Txt.LINE
+	if t > 5.0:
+		var s: Dictionary = main.session
+		y += 8
+		Txt.draw(self, "TIEMPO %d:%02d   BAJAS %d   INVITADOS %d/%d" % [int(s.time) / 60, int(s.time) % 60,
+			s.kills, s.rescued.size(), Data.level.hostages.size()], Vector2(192, y), SKY, 1, 1)
+		for i in s.players.size():
+			Txt.draw(self, "%s: %06d" % [Data.char_name("hero%d" % (i + 1)), s.players[i].score],
+				Vector2(192, y + 12 + i * 11), SKY if i == 0 else RED, 1, 1)
+	if t > 10.0 and _blink(1.5):
+		Txt.draw(self, "DISPARO PARA VOLVER AL INICIO", Vector2(192, 206), Color.WHITE, 1, 1)
+	var colors := [YELLOW, SKY, RED, Color("9af07a"), Color("d8a0ff")]
+	for i in 90:
+		var x := fmod(i * 67.0 + sin(clock * 2.0 + i) * 12.0, 384.0)
+		var fall := fmod(i * 41.0 + clock * (22.0 + i % 5 * 9.0), 230.0) - 8.0
+		draw_rect(Rect2(roundf(x), roundf(fall), 2, 2 + i % 2), colors[i % colors.size()])
+
+func _cake(at: Vector2) -> void:
+	draw_rect(Rect2(at + Vector2(-34, -2), Vector2(68, 5)), Color("d9d2c6"))
+	for tier in [[28.0, -20.0, Color("e8a0b0")], [18.0, -34.0, Color("f4ead2")]]:
+		draw_rect(Rect2(at + Vector2(-tier[0] - 1, tier[1] - 1), Vector2(tier[0] * 2 + 2, 20)), INK)
+		draw_rect(Rect2(at + Vector2(-tier[0], tier[1]), Vector2(tier[0] * 2, 18)), tier[2])
+		for i in int(tier[0] / 4.0):
+			draw_rect(Rect2(at + Vector2(-tier[0] + i * 8, tier[1]), Vector2(5, 4 + i % 3 * 2)), Color("8a4a32"))
+	for i in 5:
+		var x := -12.0 + i * 6.0
+		draw_rect(Rect2(at + Vector2(x, -42), Vector2(2, 8)), SKY)
+		draw_rect(Rect2(at + Vector2(x, -46 - int(main.total_time * 9.0 + i) % 2), Vector2(2, 4)), YELLOW)
