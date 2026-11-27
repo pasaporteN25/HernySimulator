@@ -28,6 +28,8 @@ y activar el botón de pantalla completa. Se puede dejar como borrador con link 
 - Abajo + salto baja de una plataforma. Disparar pegado a un enemigo es un ojotazo.
 - Pausa: Esc, P o Start. M silencia. F11 pantalla completa.
 - Sin vidas en co-op: disparo para pedirle una vida al compañero.
+- Si un jugador no toca nada por 5 segundos, la cámara deja de esperarlo y lo arrastra.
+  Si además el otro se queda sin vidas, a los 15 segundos aparece la pantalla de continuar.
 
 ## Personalizar
 

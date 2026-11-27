@@ -20,6 +20,8 @@ const BOSSES := {
 }
 const GROUND := 184.0
 const VIEW := 384.0
+const IDLE_LIMIT := 5.0  # pasado este tiempo quieto, la cámara deja de esperarte
+const ABSENT_LIMIT := 15.0  # ídem para dar la partida por perdida si el resto está sin vidas
 const ORDER := ["npcs", "hostages", "pickups", "enemies", "boss", "players", "shots", "effects"]
 
 var session: Dictionary
@@ -307,7 +309,7 @@ func tick(delta: float) -> void:
 			finished = false
 			over = true
 			victory.emit()
-	elif not over and not players.is_empty() and players.all(func(p: Variant) -> bool: return p.out):
+	elif not over and _team_down():
 		over = true
 		game_over.emit()
 	var jolt := Vector2(randi_range(-2, 2), randi_range(-1, 1)) if shake_time > 0.0 else Vector2.ZERO
@@ -316,10 +318,19 @@ func tick(delta: float) -> void:
 	_near.queue_redraw()
 	_bubbles.queue_redraw()
 
+## Nadie puede seguir: todos sin vidas, o alguno sin vidas y los demás ausentes.
+func _team_down() -> bool:
+	return players.any(func(p: Variant) -> bool: return p.out) \
+		and players.all(func(p: Variant) -> bool: return p.out or p.idle_time > ABSENT_LIMIT)
+
 func _camera(delta: float) -> void:
 	var list := active_players()
 	if list.is_empty():
 		return
+	# Un jugador ausente no frena al resto: la cámara lo ignora y el borde lo arrastra.
+	var present := list.filter(func(p: Variant) -> bool: return p.idle_time < IDLE_LIMIT)
+	if not present.is_empty():
+		list = present
 	var lo: float = list[0].pos.x
 	var hi: float = lo
 	for p in list:

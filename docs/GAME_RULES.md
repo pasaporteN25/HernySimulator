@@ -34,6 +34,8 @@ Lo que se decidió en el prototipo y conviene mantener o revisar en el siguiente
 22. Referencia de duración: el bot termina en ≈6-7 min; una persona debería tardar 1,5 a 2 veces más.
     Falta medirlo con jugadores reales.
 
+- En co-op, un jugador ausente nunca bloquea el avance (cámara ignora a quien está quieto 5 s).
+
 ## Pendiente para una versión profesional
 - Escenas y recursos de Godot editables desde el editor en vez de nodos creados por código.
 - Sprites hechos a mano (Aseprite) con animaciones de ataque, daño y festejo.

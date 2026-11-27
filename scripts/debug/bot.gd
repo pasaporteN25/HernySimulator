@@ -22,6 +22,8 @@ func _think(source: String, index: int) -> Dictionary:
 	if main.state != "play":
 		# en la historia solo confirma el primero, para no saltear antes de que se sume el otro
 		return {"fire": tap} if main.state != "story" or index == 0 or main.session.players.size() < count else {}
+	if index == 1 and main.options.has("afk"):
+		return {}
 	var world: Node2D = main.world
 	var me: Variant = null
 	for p in world.players:

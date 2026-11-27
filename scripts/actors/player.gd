@@ -28,6 +28,7 @@ var melee_time := 0.0
 var dead_time := 0.0
 var air_time := 0.0
 var knock := 0.0
+var idle_time := 0.0  # segundos sin tocar nada
 
 func _ready() -> void:
 	hp = Data.diff("player_hp")
@@ -63,6 +64,8 @@ func tick(delta: float) -> void:
 	var dir := int(Controls.held(source, "right")) - int(Controls.held(source, "left"))
 	var up := Controls.held(source, "up")
 	var down := Controls.held(source, "down")
+	var busy := Controls.ACTIONS.any(func(action: String) -> bool: return Controls.held(source, action))
+	idle_time = 0.0 if busy else idle_time + delta
 	crouching = down and on_ground
 	if dir != 0:
 		facing = dir

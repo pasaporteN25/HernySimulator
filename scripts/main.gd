@@ -112,7 +112,9 @@ func _physics_process(delta: float) -> void:
 	if options.has("max-time") and total_time > float(options["max-time"]):
 		_log("TIEMPO AGOTADO cam=%d" % (world.cam_x if world != null else -1.0))
 		if world != null:
-			print("wave=%d queue=%s" % [world.wave, world.queue])
+			var b: Variant = world.boss
+			print("wave=%d queue=%s state=%s enc=%d boss=%s" % [world.wave, world.queue, state, world.enc_index,
+				"-" if b == null else "%s %s hp=%d x=%d y=%d dying=%s" % [b.key, b.state, b.hp, b.pos.x - world.cam_x, b.pos.y, b.dying]])
 			for e in world.enemies:
 				print("enemy %s pos=%s state=%s entered=%s hp=%s dying=%s cam=%d" % [e.type, e.pos, e.state, e.entered, e.hp, e.dying, world.cam_x])
 			for p in world.players:

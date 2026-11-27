@@ -28,7 +28,7 @@ func behave(delta: float) -> void:
 			if step < 3 and timer < 1.8 - step * 0.45 * haste:
 				var target: Variant = world.random_player()
 				if target != null:
-					world.lob(pos + Vector2(-22, -50), Vector2(target.pos.x + (step - 1) * 18.0, 181), 1.15, "chorizo")
+					world.lob(pos + Vector2(-22, -50), Vector2(target.pos.x + (step - 1) * 18.0, target.pos.y - 3.0), 1.15, "chorizo")
 					Sound.play("shotgun", 0.6)
 				step += 1
 			if timer <= 0.0:
