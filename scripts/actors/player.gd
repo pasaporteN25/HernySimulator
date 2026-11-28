@@ -48,6 +48,7 @@ func tick(delta: float) -> void:
 	if out:
 		visible = false
 		if Controls.confirm_pressed(source):
+			idle_time = 0.0
 			world.borrow_life(self)
 		return
 	if dead:
@@ -66,6 +67,7 @@ func tick(delta: float) -> void:
 	var down := Controls.held(source, "down")
 	var busy := Controls.ACTIONS.any(func(action: String) -> bool: return Controls.held(source, action))
 	idle_time = 0.0 if busy else idle_time + delta
+	record.idle_time = idle_time
 	crouching = down and on_ground
 	if dir != 0:
 		facing = dir

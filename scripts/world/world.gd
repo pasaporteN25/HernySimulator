@@ -21,7 +21,7 @@ const BOSSES := {
 const GROUND := 184.0
 const VIEW := 384.0
 const IDLE_LIMIT := 5.0  # pasado este tiempo quieto, la cámara deja de esperarte
-const ABSENT_LIMIT := 15.0  # ídem para dar la partida por perdida si el resto está sin vidas
+const ABSENT_LIMIT := 15.0  # ídem para la dificultad y para dar la partida por perdida
 const ORDER := ["npcs", "hostages", "pickups", "enemies", "boss", "players", "shots", "effects"]
 
 var session: Dictionary
@@ -115,6 +115,7 @@ func add_player(slot: int) -> void:
 	p.slot = slot
 	p.record = record
 	p.source = record.source
+	p.idle_time = record.get("idle_time", 0.0)  # seguir ausente tras un continue
 	p.char_id = "hero%d" % (slot + 1)
 	p.pos = Vector2(cam_x + 48.0 + slot * 28.0, -4.0 if started else GROUND)
 	p.sync()
@@ -132,6 +133,14 @@ func floor_below(x: float, prev_y: float, new_y: float, dropping: bool) -> float
 
 func active_players() -> Array:
 	return players.filter(func(p: Variant) -> bool: return p.alive())
+
+## Dificultad de a dos: solo si dos jugadores tienen vidas y están usando sus controles.
+func coop_active() -> bool:
+	return players.filter(func(p: Variant) -> bool: return not p.out and p.idle_time <= ABSENT_LIMIT).size() > 1
+
+## Por cuánto se divide el daño a los jefes; se evalúa en cada golpe.
+func boss_toughness() -> float:
+	return float(Data.diff("coop_boss_hp_multiplier")) if coop_active() else 1.0
 
 func nearest_player(from: Vector2) -> Variant:
 	var best: Variant = null
@@ -361,7 +370,7 @@ func _encounters(delta: float) -> void:
 	if wave < waves.size():
 		if enemies.size() <= 1 or (wave_age > 16.0 and enemies.size() < 4):
 			queue = waves[wave].duplicate()
-			if session.players.size() > 1:
+			if coop_active():
 				for i in int(Data.diff("coop_extra_enemies")):
 					queue.append("grunt@l" if (wave + i) % 2 else "grunt@r")
 			wave += 1
@@ -397,8 +406,7 @@ func _start_encounter(data: Dictionary) -> void:
 
 func _spawn_boss(key: String, at: Vector2) -> void:
 	boss = _spawn(BOSSES[key], "boss", null)
-	var scale := float(Data.diff("coop_boss_hp_multiplier")) if session.players.size() > 1 else 1.0
-	boss.setup(key, at, scale)
+	boss.setup(key, at)
 	boss.sync()
 	announce(boss.title(), Data.fmt(Data.game.boss_lines[key].intro), 2.6)
 

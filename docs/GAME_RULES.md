@@ -31,6 +31,7 @@ Lo que se decidió en el prototipo y conviene mantener o revisar en el siguiente
 19. Alternar: caminata corta → rescate o diálogo → arena trabada con 4-5 oleadas → "DALE →".
 20. Arma nueva justo antes de la situación donde se luce.
 21. Co-op: más enemigos por oleada (+2) y más vida de jefes (×1,8); entrar y salir sin fricción.
+    La dificultad sigue a quienes están jugando, no a quienes se sumaron.
 22. Referencia de duración: el bot termina en ≈6-7 min; una persona debería tardar 1,5 a 2 veces más.
     Falta medirlo con jugadores reales.
 

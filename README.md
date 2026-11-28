@@ -30,6 +30,8 @@ y activar el botón de pantalla completa. Se puede dejar como borrador con link 
 - Sin vidas en co-op: disparo para pedirle una vida al compañero.
 - Si un jugador no toca nada por 5 segundos, la cámara deja de esperarlo y lo arrastra.
   Si además el otro se queda sin vidas, a los 15 segundos aparece la pantalla de continuar.
+- La dificultad de a dos (más enemigos, jefes más duros) rige solo si ambos tienen vidas y
+  tocaron algo en los últimos 15 segundos.
 
 ## Personalizar
 

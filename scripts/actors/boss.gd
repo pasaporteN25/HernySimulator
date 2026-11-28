@@ -12,9 +12,9 @@ var last_attack := ""
 var dying := false
 var boom_timer := 0.0
 
-func setup(boss_key: String, at: Vector2, hp_scale: float) -> void:
+func setup(boss_key: String, at: Vector2) -> void:
 	key = boss_key
-	max_hp = float(Data.game.difficulty.bosses[key]) * hp_scale
+	max_hp = float(Data.game.difficulty.bosses[key])
 	hp = max_hp
 	pos = at
 	facing = -1
@@ -31,7 +31,7 @@ func vulnerable() -> bool:
 func take_hit(damage: float, by: Variant = null) -> bool:
 	if not vulnerable():
 		return not dying
-	hp -= damage
+	hp -= damage / world.boss_toughness()
 	flash = 0.06
 	Sound.play("hit", 0.7)
 	if hp <= 0.0:
