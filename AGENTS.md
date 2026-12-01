@@ -1,4 +1,4 @@
-# Cumple Slug
+# HernanSlug
 
 Run & gun 16 bits en Godot 4.7 (GDScript, renderer GL Compatibility). Ver `README.md`.
 

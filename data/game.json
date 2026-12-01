@@ -1,5 +1,5 @@
 {
-  "title": "CUMPLE SLUG",
+  "title": "HernanSlug",
   "subtitle": "OPERACIÓN TORTA",
 
   "_doc_characters": "name: aparece en pantalla y en los textos como {id}. body: hoja de cuerpo en assets/gen/bodies. La cara se reemplaza poniendo assets/characters/<id>/head.png",

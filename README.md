@@ -1,4 +1,4 @@
-# Cumple Slug — Operación Torta
+# HernanSlug — Operación Torta
 
 Run & gun estilo 16 bits (inspirado en Metal Slug) para regalar en un cumpleaños.
 1 o 2 jugadores en la misma pantalla, un nivel de unos 10 a 15 minutos. Godot 4.7.
@@ -7,11 +7,11 @@ Run & gun estilo 16 bits (inspirado en Metal Slug) para regalar en un cumpleaño
 
 ```bash
 godot --path .                 # desde el código
-./tools/build.sh               # genera build/cumpleslug-web.zip y build/cumpleslug-windows.zip
+./tools/build.sh               # genera build/hernanslug-web.zip y build/hernanslug-windows.zip
 ./tools/serve.py               # versión web en http://localhost:8060 (después del build)
 ```
 
-**Link para compartir:** subir `build/cumpleslug-web.zip` a [itch.io](https://itch.io) como
+**Link para compartir:** subir `build/hernanslug-web.zip` a [itch.io](https://itch.io) como
 proyecto de tipo *HTML*, marcar "This file will be played in the browser", tamaño 1152×648
 y activar el botón de pantalla completa. Se puede dejar como borrador con link secreto.
 
