@@ -67,6 +67,11 @@ BODIES = {
     "hero_palmeras":   {"shirt": "6f86b8", "pants": "c9b99a", "shoes": "f0f0f0", "stripe": "e8e4d8"},
     "hero_gris":       {"shirt": "8a8d92", "pants": "3a3a40", "shoes": "2b2330", "stripe": "b8bac0"},
     "hero_blanco":     {"shirt": "e9e4d8", "pants": "3a3550", "shoes": "2b2330", "stripe": "c9a98a"},
+    # Outfits de las fotos de PAKO
+    "pako_fiesta":     {"shirt": "9a8fb0", "pants": "2a2a33", "shoes": "2b2330", "stripe": "b25a64"},
+    "pako_vaso":       {"shirt": "e4e0d8", "pants": "3a3550", "shoes": "2b2330", "stripe": "5b4a8c"},
+    "pako_siesta":     {"shirt": "2f3566", "pants": "1c1c22", "shoes": "f0f0f0", "stripe": "4a5190"},
+    "pako_capucha":    {"shirt": "5a5f98", "pants": "36456b", "shoes": "2f6fd0", "stripe": "2b2f55"},
     "civil_verde":     {"shirt": "5fa35a", "pants": "6b5338", "shoes": "2b2330"},
     "civil_violeta":   {"shirt": "8d62b8", "pants": "384a63", "shoes": "d9d0c0"},
     "civil_naranja":   {"shirt": "e88b3a", "pants": "4d4d5c", "shoes": "5a3a28"},
