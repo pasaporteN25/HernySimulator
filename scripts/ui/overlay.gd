@@ -18,6 +18,8 @@ func _blink(rate := 2.5) -> bool:
 
 func _draw() -> void:
 	match main.state:
+		"room":
+			_room()
 		"title":
 			_title()
 		"story":
@@ -49,6 +51,33 @@ func _backdrop(scroll: float) -> void:
 	var offset := -fmod(roundf(scroll * 0.25), 768.0)
 	for i in 2:
 		draw_texture(SKYLINE_TEX, Vector2(offset + i * 768.0, 0))
+
+## Encima del cuarto en 3D: lista de acciones, contadores y el comentario de {hero1}.
+func _room() -> void:
+	var room: Node3D = main.room
+	var rows: Array = room.labels()
+	draw_rect(Rect2(0, 0, 384, 15), Color(0.05, 0.02, 0.1, 0.7))
+	Txt.draw(self, room.header(), Vector2(6, 3), YELLOW)
+	var counters: Dictionary = Data.game.room.counters
+	var summary := ""
+	for id: String in ["smoke", "beer", "pc"]:
+		summary += "%s %d   " % [counters[id], room.counts[id]]
+	Txt.draw(self, summary.strip_edges(), Vector2(378, 3), SKY, 1, 2)
+	var width := 0
+	for row: String in rows:
+		width = maxi(width, Txt.width(row))
+	var top := 22.0
+	if not room.busy:  # mientras hace algo, la lista se esconde y deja ver la escena
+		draw_rect(Rect2(4, top - 4, width + 26, rows.size() * 13 + 6), Color(0.05, 0.02, 0.1, 0.78))
+		for i in rows.size():
+			var chosen: bool = i == room.selected
+			Txt.draw(self, rows[i], Vector2(22, top + i * 13), YELLOW if chosen else Color.WHITE)
+			if chosen and _blink(3.0):
+				Txt.draw(self, ">", Vector2(10, top + i * 13), YELLOW)
+	draw_rect(Rect2(0, 200, 384, 16), Color(0.05, 0.02, 0.1, 0.78))
+	Txt.draw(self, room.caption, Vector2(192, 204), Color.WHITE, 1, 1)
+	if room.fade > 0.0:
+		draw_rect(Rect2(0, 0, 384, 216), Color(0, 0, 0, room.fade))
 
 func _title() -> void:
 	var scroll := pingpong(main.total_time * 18.0, 1300.0)

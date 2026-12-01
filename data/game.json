@@ -43,6 +43,30 @@
     "bosses": { "bus": 270, "grill": 300, "asador": 130 }
   },
 
+  "_doc_room": "menú: el cuarto de {hero1}. Las acciones son fijas (smoke, beer, pc, play); los textos se cambian acá. {title} se reemplaza por el nombre del juego.",
+  "room": {
+    "header": "EL CUARTO DE {hero1} · 03:17",
+    "intro": "SÁBADO A LA NOCHE. ¿QUÉ HACEMOS?",
+    "actions": {
+      "smoke": "FUMAR UN CIGARRILLO",
+      "beer": "TOMAR OTRO SORBO DE CERVEZA",
+      "pc": "MIRAR VIDEOS EN LA PC",
+      "play": "JUGAR AL {title}"
+    },
+    "lines": {
+      "smoke": ["UNO SOLO Y DEJO.", "EL ÚLTIMO, EN SERIO.", "ESTE NO CUENTA.", "LA PIEZA YA PARECE UN VELATORIO.", "EL PAQUETE ESTÁ POR LA MITAD."],
+      "beer": ["TIBIA, PERO ES MÍA.", "OTRO SORBITO.", "LA ESPUMA ES LO ÚNICO FRÍO.", "BRINDO POR NADIE.", "YA ES SOLO SALIVA CON GAS."],
+      "pc": ["ABRO UNA PESTAÑA DE INCÓGNITO...", "SOLO POR CURIOSIDAD...", "¡TOMÁ, OTRA VEZ POR TRABAJO!"],
+      "pc_steps": ["BUSCANDO...", "CONTROL PARENTAL ACTIVADO POR MAMÁ", "SU CONEXIÓN ES TAN LENTA COMO USTED", "CARGANDO UN GATITO EN 144P..."],
+      "play": "A SALVAR LA TORTA.",
+      "empty": "NO HAY NADA MÁS PARA FUMAR.",
+      "win": "GANASTE. LA CERVEZA SIGUE TIBIA.",
+      "lose": "OTRA PARTIDA Y A DORMIR. (MENTIRA)",
+      "limit": "YA FUE SUFICIENTE POR HOY."
+    },
+    "counters": { "smoke": "CIGARRILLOS", "beer": "SORBOS", "pc": "PESTAÑAS" }
+  },
+
   "story": [
     "ERA UN DÍA PERFECTO EN EL BARRIO: SE FESTEJABA EL CUMPLE DE {hero1}.",
     "PERO {boss_final} Y SU BANDA SE AFANARON LA TORTA Y SECUESTRARON A LOS INVITADOS.",

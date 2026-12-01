@@ -1,7 +1,7 @@
 extends Node
 ## Efectos y música. Archivos en assets/gen/audio (o assets/audio para reemplazarlos).
 
-const LOOPED := ["title", "level", "boss", "party"]
+const LOOPED := ["title", "level", "boss", "party", "room"]
 const VOICES := 12
 
 var _cache: Dictionary = {}

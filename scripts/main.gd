@@ -4,6 +4,7 @@ extends Node2D
 const World := preload("res://scripts/world/world.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const Bot := preload("res://scripts/debug/bot.gd")
+const Room := preload("res://scripts/room/room.gd")
 const CONTINUE_SECONDS := 20.0
 
 var state := ""
@@ -13,6 +14,7 @@ var world: Node2D
 var overlay: Node2D
 var options: Dictionary = {}
 var bot: RefCounted
+var room: Node3D  # menú en 3D; los bots y --noroom arrancan en el título
 var total_time := 0.0
 
 func _ready() -> void:
@@ -22,6 +24,10 @@ func _ready() -> void:
 	overlay = Overlay.new()
 	overlay.main = self
 	layer.add_child(overlay)
+	if not options.has("bot") and not options.has("noroom"):
+		room = Room.new()
+		add_child(room)
+		room.play_requested.connect(_on_room_play)
 	reset()
 	if options.has("bot"):
 		bot = Bot.new()
@@ -41,11 +47,21 @@ func _read_options() -> Dictionary:
 		result[pair[0]] = pair[1] if pair.size() > 1 else "1"
 	return result
 
-func reset() -> void:
+func reset(result := "") -> void:
 	_clear_world()
 	session = {"players": [], "checkpoint": 0, "rescued": {}, "kills": 0, "continues": 0, "time": 0.0}
+	if room != null:
+		go("room")
+		room.enter(result)
+		return
 	go("title")
 	Sound.music("title")
+
+## Desde el cuarto: quien eligió jugar es el jugador 1; el segundo se suma en la historia o en la partida.
+func _on_room_play(source: String) -> void:
+	room.leave()
+	session.players.append({"source": source, "score": 0, "kills": 0})
+	go("story")
 
 func go(new_state: String) -> void:
 	state = new_state
@@ -121,6 +137,8 @@ func _physics_process(delta: float) -> void:
 				print("player pos=%s hp=%d lives=%d weapon=%s facing=%d keys=%s" % [p.pos, p.hp, p.lives, p.weapon, p.facing, Controls.bots.get(p.source)])
 		get_tree().quit(1)
 	match state:
+		"room":
+			room.update(delta)
 		"title":
 			if _try_join():
 				go("story")
@@ -154,10 +172,10 @@ func _physics_process(delta: float) -> void:
 				session.continues += 1
 				start_world()
 			elif state_time > CONTINUE_SECONDS:
-				reset()
+				reset("lose")
 		"victory":
 			if state_time > 10.0 and _joined_confirm():
-				reset()
+				reset("win")
 	overlay.queue_redraw()
 
 func _lives_total() -> int:

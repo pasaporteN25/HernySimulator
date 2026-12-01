@@ -33,6 +33,14 @@ y activar el botón de pantalla completa. Se puede dejar como borrador con link 
 - La dificultad de a dos (más enemigos, jefes más duros) rige solo si ambos tienen vidas y
   tocaron algo en los últimos 15 segundos.
 
+## El cuarto (menú)
+
+Al abrir el juego aparece el cuarto de {hero1} de noche, en 3D y en primera persona. Las acciones son
+pocas a propósito: fumar, tomar un sorbo, mirar videos en la PC y jugar. Arriba/abajo elige y disparo
+confirma; quien elige jugar es el jugador 1. Textos en `data/game.json` (`room`); la geometría en
+`scripts/room/room_scene.gd`; los menús y animaciones en `scripts/room/room.gd`.
+Para saltearlo: `?noroom=1` en la URL o `--noroom`. Los bots de `tools/test.sh` lo saltean solos.
+
 ## Personalizar
 
 | Qué | Dónde |

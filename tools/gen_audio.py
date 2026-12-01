@@ -134,7 +134,29 @@ def music():
     save("party", track(happy, low, .13, drums=False))
 
 
+def room():
+    """Sonidos y música del cuarto. Semilla propia: no altera el resto de los archivos."""
+    rng.seed(11)
+    quiet = lambda d: tone(100, 100, d, vol=0.0)
+    save("lighter", mix(tone(3000, 1200, .04, "noise", .5), seq(quiet(.05), tone(2000, 500, .5, "noise", .12, decay=.5))))
+    save("inhale", seq(tone(1500, 3200, .3, "noise", .05, decay=0), tone(2000, 3600, .3, "noise", .1, decay=0),
+                       tone(2500, 3800, .3, "noise", .16, decay=0)))
+    save("exhale", seq(tone(2800, 1400, .5, "noise", .16, decay=.4), tone(1800, 900, .6, "noise", .1, decay=1)))
+    save("sip", seq(*[tone(260, 110, .1, "tri", .45) + quiet(.07) for _ in range(3)]))
+    save("key", tone(2600, 900, .02, "noise", .2))
+    save("room_tick", tone(1500, 1500, .01, vol=.1, decay=0))
+    mel = []
+    for root, pat in ((57, [0, None, None, 7, None, 5, None, None]), (53, [0, None, 4, None, None, 7, None, None]),
+                      (60, [0, None, None, 4, None, 2, None, None]), (55, [2, None, None, 0, None, -2, None, None])) * 2:
+        mel += riff(root, pat)
+    bass = []
+    for root in (45, 41, 48, 43) * 2:
+        bass += riff(root, [0, None, None, None, 7, None, None, None])
+    save("room", track(mel, bass, .22, drums=False))
+
+
 if __name__ == "__main__":
     sfx()
     music()
+    room()
     print("audio generado en", OUT)
