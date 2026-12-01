@@ -58,6 +58,15 @@ mirando a la derecha. Usar como plantilla cualquiera de `assets/gen/bodies/`.
   El título y el festejo usan siempre los generados.
 - Audio: `assets/audio/<nombre>.ogg|wav` pisa a `assets/gen/audio/` (mismos nombres).
 
+## Baile y outfits de HERNY
+
+- **Baile de la victoria:** `assets/characters/hero1/dance.png`, tira de 12 cuadros de 40x48 (6,5 cuadros/s).
+  El festejo la usa para `hero1` y, si no existe, vuelve a la animación normal. Se genera con
+  `python3 tools/video_to_dance.py <carpeta de cuadros recortados> hero1` (recorte con rembg).
+- **Estilos de cabeza** (de las fotos): `hero1_perfil`, `hero1_playa`, `hero1_joven`, `hero1_bigote`,
+  cada uno con el outfit de su foto (`hero_negro`, `hero_palmeras`, `hero_gris`, `hero_blanco`,
+  definidos en `tools/gen_art.py`). El baile usa la camisa roja floreada del video.
+
 ## Privacidad
 
 Las fotos originales no van al repositorio: solo los `head.png` ya convertidos. Si el repo se

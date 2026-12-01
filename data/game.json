@@ -6,6 +6,10 @@
   "characters": {
     "hero1":      { "name": "HERNY",        "body": "hero_celeste" },
     "hero2":      { "name": "EL COMPA",     "body": "hero_rojo" },
+    "hero1_perfil": { "name": "HERNY", "body": "hero_negro" },
+    "hero1_playa":  { "name": "HERNY", "body": "hero_palmeras" },
+    "hero1_joven":  { "name": "HERNY", "body": "hero_gris" },
+    "hero1_bigote": { "name": "HERNY", "body": "hero_blanco" },
     "friend1":    { "name": "AMIGO 1",      "body": "civil_verde" },
     "friend2":    { "name": "AMIGO 2",      "body": "civil_violeta" },
     "friend3":    { "name": "AMIGO 3",      "body": "civil_naranja" },

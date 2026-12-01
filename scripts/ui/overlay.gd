@@ -191,7 +191,8 @@ func _victory() -> void:
 		var hop := roundf(maxf(sin(clock * 6.0 + i * 1.7), 0.0) * 5.0)
 		CharSkin.draw(self, Data.game, guests[i], "idle", clock + i, 1 if x < 192 else -1, Vector2(x, 160 - hop))
 	_cake(Vector2(192, 196))
-	CharSkin.draw(self, Data.game, "hero1", "jump" if _blink(2.0) else "idle", clock, 1, Vector2(120, 204), Color.WHITE, 2)
+	if not CharSkin.dance(self, "hero1", clock, 1, Vector2(120, 204), Color.WHITE, 2):
+		CharSkin.draw(self, Data.game, "hero1", "jump" if _blink(2.0) else "idle", clock, 1, Vector2(120, 204), Color.WHITE, 2)
 	if main.session.players.size() > 1:
 		CharSkin.draw(self, Data.game, "hero2", "idle", clock, -1, Vector2(264, 204), Color.WHITE, 2)
 	var title := Data.fmt(Data.game.party.headline)

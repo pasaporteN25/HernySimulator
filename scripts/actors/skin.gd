@@ -43,3 +43,21 @@ static func draw(ci: CanvasItem, game: Dictionary, id: String, anim: String, t: 
 				neck[1] - fh - face.get_height() + 3)
 			ci.draw_texture(face, at, tint)
 	ci.draw_set_transform(Vector2.ZERO)
+
+const DANCE_FRAMES := 12
+const DANCE_FPS := 6.5
+
+## Baile propio de un personaje (assets/characters/<id>/dance.png: tira de cuadros de 40x48).
+## Devuelve false si no existe, para que quien llama dibuje otra animación.
+static func dance(ci: CanvasItem, id: String, t: float, facing: int, origin := Vector2.ZERO,
+		tint := Color.WHITE, scale := 1) -> bool:
+	var strip := _find(["res://assets/characters/%s/dance.png" % id])
+	if strip == null:
+		return false
+	var fw := strip.get_width() / DANCE_FRAMES
+	var fh := strip.get_height()
+	var frame := int(t * DANCE_FPS) % DANCE_FRAMES
+	ci.draw_set_transform(origin, 0.0, Vector2(facing * scale, scale))
+	ci.draw_texture_rect_region(strip, Rect2(-fw / 2.0, -fh, fw, fh), Rect2(frame * fw, 0, fw, fh), tint)
+	ci.draw_set_transform(Vector2.ZERO)
+	return true

@@ -62,6 +62,11 @@ ANIMS = [("idle", 2), ("run", 6), ("jump", 2), ("crouch", 2), ("die", 4), ("tied
 BODIES = {
     "hero_celeste":    {"shirt": "7ac6f0", "pants": "2f4a8a", "shoes": "2b2330", "stripe": "f4f4f4"},
     "hero_rojo":       {"shirt": "d8453c", "pants": "3a3550", "shoes": "e8e8e8", "stripe": "f2c14e"},
+    # Outfits de las fotos de HERNY (ver docs/ASSETS.md)
+    "hero_negro":      {"shirt": "1f1f2b", "pants": "2f3b57", "shoes": "2b2330", "stripe": "3a3a4c"},
+    "hero_palmeras":   {"shirt": "6f86b8", "pants": "c9b99a", "shoes": "f0f0f0", "stripe": "e8e4d8"},
+    "hero_gris":       {"shirt": "8a8d92", "pants": "3a3a40", "shoes": "2b2330", "stripe": "b8bac0"},
+    "hero_blanco":     {"shirt": "e9e4d8", "pants": "3a3550", "shoes": "2b2330", "stripe": "c9a98a"},
     "civil_verde":     {"shirt": "5fa35a", "pants": "6b5338", "shoes": "2b2330"},
     "civil_violeta":   {"shirt": "8d62b8", "pants": "384a63", "shoes": "d9d0c0"},
     "civil_naranja":   {"shirt": "e88b3a", "pants": "4d4d5c", "shoes": "5a3a28"},
