@@ -98,7 +98,7 @@
   ],
 
   "boss_lines": {
-    "bus":    { "name": "EL BONDI DE {boss_bus}", "intro": "¡SIN SUBE NO VIAJA NADIE!", "defeat": "FIN DEL RECORRIDO..." },
+    "bus":    { "name": "EL 549 DE {boss_bus}", "sign": "549 UNIVERSIDAD", "intro": "¡SIN SUBE NO VIAJA NADIE!", "defeat": "FIN DEL RECORRIDO..." },
     "grill":  { "name": "LA PARRILLA BLINDADA",   "intro": "¡LA TORTA ES MÍA, PAPÁ!", "defeat": "¡MI PARRILLA! ¡TENÍA TRES CUOTAS!" },
     "asador": { "name": "{boss_final}",           "intro": "AHORA ES PERSONAL.", "defeat": "ESTÁ BIEN... FELIZ CUMPLE." }
   },

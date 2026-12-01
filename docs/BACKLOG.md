@@ -58,11 +58,11 @@ El cuarto de HERNY (menú en primera persona) puede verse mucho mejor: modelos m
 ### C. Opciones de solo diálogo en el cuarto (Claude)
 Objetos que solo dicen una frase (no cuentan en los contadores ni tienen límite). Ejemplo: la **ventana** → "ES UNA LINDA NOCHE AFUERA. PERO ESTOY MEJOR ACÁ." Otras ideas: la heladera, el póster, el ventilador, el celular. Textos en `data/game.json` → `room` (nueva clave, p. ej. `look`). Deben poder elegirse desde la lista y, cuando exista B, con clic.
 
-### D. El bondi: línea 549 de Lomas de Zamora (Codex dibuja, Claude conecta)
-El primer jefe es el colectivo (`boss_bus`, "EL CHOFER"; script `scripts/actors/boss_bus.gd`). Tiene que ser el **549 de Lomas de Zamora**.
-- Lo que se pudo verificar: une la estación Temperley con la Universidad Nacional de Lomas de Zamora y el Cruce de Lomas. Operadora: Micro Ómnibus Temperley S.R.L. según Xcolectivo; Wikipedia menciona traspaso a Yitos S.A. y se contradice, así que no darlo por cierto.
-- **No se encontró el color de pintura.** No inventarlo: pedirle a Lucas una foto o referencia del 549 antes de dibujarlo.
-- Poner el número 549 y un cartel de destino en el frente (el texto del cartel también es dato a confirmar).
+### D. El bondi: línea 549 de Lomas de Zamora (hecho en versión simple; Codex puede pulirlo)
+El primer jefe es el colectivo (`boss_bus`, "EL 549 DE {boss_bus}"; dibujo en `scripts/actors/boss_bus.gd`).
+- **Hecho:** pintura azul marino con franjas diagonales blanca-roja-blanca y cartel de destino naranja "549 UNIVERSIDAD" (texto en `data/game.json` → `boss_lines.bus.sign`). Referencia: la foto de un 543 de la misma empresa que pasó Lucas (el 549 comparte pintura; la foto es de Diego Portebus y no está en el repo).
+- **Para Codex:** el dibujo es procedural y simple. Se puede mejorar: parabrisas, rejilla y paragolpes con más detalle, franjas del costado como en la foto, número en el frente, reflejos.
+- Datos verificados de la línea: une la estación Temperley con la Universidad Nacional de Lomas de Zamora y el Cruce de Lomas. Operadora: Micro Ómnibus Temperley S.R.L. según Xcolectivo; Wikipedia menciona traspaso a Yitos S.A. y se contradice, así que no darlo por cierto.
 - Fuentes: https://es.wikipedia.org/wiki/L%C3%ADnea_549_(Lomas_de_Zamora) y https://www.xcolectivo.com.ar/colectivo/recorridos.php?linea=549&ciudad=Lomas+de+Zamora&provincia=Gran+Buenos+Aires
 
 ### E. Mejorar el recorte de las caras (Codex)

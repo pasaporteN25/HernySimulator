@@ -64,12 +64,13 @@ func behave(delta: float) -> void:
 func _draw() -> void:
 	var ink := Color("16101e")
 	var shake := Vector2(randf_range(-1.5, 1.5), randf_range(-1, 1)) if state == "charge" or dying else Vector2.ZERO
-	var body := Color("c0423a") * tint()
+	# Pintura de la 549 (Lomas de Zamora): azul marino con franjas blanca-roja-blanca en diagonal.
+	var body := Color("1d2b5e") * tint()
 	draw_set_transform(shake)
 	draw_rect(Rect2(-66, -63, 132, 56), ink)
 	draw_rect(Rect2(-65, -62, 130, 54), body)
-	draw_rect(Rect2(-65, -62, 130, 8), Color("f4ead2") * tint())
-	draw_rect(Rect2(-65, -26, 130, 4), Color("f2c14e"))
+	draw_rect(Rect2(-65, -62, 130, 8), Color("2c3f86") * tint())
+	draw_rect(Rect2(-65, -26, 130, 3), Color("f4f4f4") * tint())
 	draw_rect(Rect2(-65, -20, 130, 12), body.darkened(0.3))
 	for i in 4:
 		var x := -38.0 + i * 25.0
@@ -77,6 +78,11 @@ func _draw() -> void:
 		draw_rect(Rect2(x + 1, -51, 19, 19), Color("7fa8c8"))
 		if i % 2 == 1:
 			draw_circle(Vector2(x + 10, -38), 6.0, Color("3c4a63"))
+	for sx in [-60.0, 44.0]:
+		for k in 3:
+			var stripe := Color("d8352f") if k == 1 else Color("f4f4f4")
+			var x0: float = sx + k * 3.0
+			draw_colored_polygon(PackedVector2Array([Vector2(x0, -30), Vector2(x0 + 3, -30), Vector2(x0 - 5, -8), Vector2(x0 - 8, -8)]), stripe * tint())
 	# chofer en el parabrisas
 	draw_rect(Rect2(-63, -53, 22, 26), ink)
 	draw_rect(Rect2(-62, -52, 20, 24), Color("a8d0e8"))
@@ -84,7 +90,9 @@ func _draw() -> void:
 	draw_set_transform(shake + Vector2(-52, -40), 0.0, Vector2(-1, 1))
 	draw_texture(face, -(face.get_size() / 2.0).floor())
 	draw_set_transform(shake)
-	Txt.draw(self, "60", Vector2(0, -63), ink, 1, 1, false)
+	# cartel de destino
+	draw_rect(Rect2(-58, -62, 104, 8), Color("0d0d12"))
+	Txt.draw(self, Data.game.boss_lines.bus.get("sign", "549 UNIVERSIDAD"), Vector2(-6, -62), Color("ff8a2a"), 1, 1, false)
 	draw_rect(Rect2(-67, -22, 6, 8), Color("fff6b0") if int(anim_t * 6.0) % 2 == 0 or state == "rush" else Color("c9b27a"))
 	draw_rect(Rect2(-70, -10, 14, 6), Color("55586a"))
 	for wx in [-40.0, 42.0]:
