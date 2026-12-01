@@ -57,6 +57,17 @@
   },
 
   "_doc_room": "menú: el cuarto de {hero1}. Las acciones son fijas (smoke, beer, pc, play); los textos se cambian acá. {title} se reemplaza por el nombre del juego.",
+  "_doc_pause": "menú de pausa del juego: seguir, música y volver al cuarto (HERNAN SIMULATOR)",
+  "pause": {
+    "title": "PAUSA",
+    "resume": "SEGUIR",
+    "music": "MÚSICA",
+    "on": "SÍ",
+    "off": "NO",
+    "back": "VOLVER A HERNAN SIMULATOR",
+    "hint": "ARRIBA / ABAJO Y DISPARO · START / ESC PARA SEGUIR"
+  },
+
   "room": {
     "header": "EL CUARTO DE {hero1} · 03:17",
     "intro": "SÁBADO A LA NOCHE. ¿QUÉ HACEMOS?",

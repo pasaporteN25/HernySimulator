@@ -29,9 +29,16 @@ func _draw() -> void:
 		"pause":
 			_hud()
 			_shade(0.6)
-			Txt.draw(self, "PAUSA", Vector2(192, 70), YELLOW, 3, 1)
+			var menu: Dictionary = Data.game.pause
+			Txt.draw(self, menu.title, Vector2(192, 18), YELLOW, 3, 1)
+			var items := [menu.resume, "%s: %s" % [menu.music, menu.on if Sound.music_on else menu.off], menu.back]
+			for i in items.size():
+				var chosen: bool = i == main.pause_sel
+				Txt.draw(self, items[i], Vector2(192, 58 + i * 14), YELLOW if chosen else Color.WHITE, 1, 1)
+				if chosen and _blink(3.0):
+					Txt.draw(self, ">", Vector2(192 - Txt.width(items[i]) / 2 - 12, 58 + i * 14), YELLOW)
 			_controls(112)
-			Txt.draw(self, "START / ESC PARA SEGUIR · M SILENCIO", Vector2(192, 180), Color.WHITE, 1, 1)
+			Txt.draw(self, menu.hint, Vector2(192, 180), Color.WHITE, 1, 1)
 		"gameover":
 			_hud()
 			_shade(0.75)

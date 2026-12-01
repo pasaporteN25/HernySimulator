@@ -1,0 +1,83 @@
+# Backlog y traspaso entre agentes
+
+Documento para continuar el trabajo desde otra máquina o con otro agente. Leelo entero antes de tocar nada.
+
+## Reparto de roles
+
+| Quién | Se encarga de |
+|---|---|
+| **Codex** (visual) | Todo lo que se ve: el cuarto 3D (`scripts/room/room_scene.gd`, `screen_draw.gd`), luces, materiales, modelos, animaciones, el bondi, los retoques de cabezas y sprites. |
+| **Claude** (lógica) | Entrada, interacción, menús, datos en `data/`, tests y herramientas en `tools/`. |
+| **Lucas** (orquesta) | Decide prioridades, pasa fotos y referencias, prueba el juego. |
+
+Si una tarea mezcla ambos, la lógica la hace Claude y deja ganchos claros (nombres de nodos, señales); la parte visual la hace Codex sobre esos ganchos.
+
+## Lecturas obligatorias
+
+1. `AGENTS.md` (reglas del repo; `CLAUDE.md` solo lo importa).
+2. `README.md`, `docs/GAME_RULES.md`, `docs/ASSETS.md`, `docs/PIXEL_3D.md`.
+3. `LICENSE-CHARACTERS.md`: las caras de personas son material con consentimiento, solo para este proyecto.
+
+## Reglas que no se rompen
+
+- **Fotos originales de personas: nunca al repositorio.** Viven en `originals/` (ignorada por git) solo en la máquina de Lucas. El repo es **público**. Solo se suben los derivados (`assets/characters/<id>/head.png`, `dance.png`, cuerpos generados).
+- Textos y balance en `data/`; no hardcodear nombres ni líneas en scripts.
+- `assets/gen/` se regenera con `tools/gen_art.py` y `tools/gen_audio.py`; no editar a mano.
+- Antes de commitear cambios de juego: `./tools/test.sh` debe terminar en `OK`.
+- Fuente pixel propia (`data/font.json`): solo mayúsculas y los signos que existan; si hace falta uno nuevo, agregarlo.
+
+## Notas de entorno (Windows)
+
+- Godot 4.7.2 está en `C:\Tools\Godot`. `tools/test.sh` necesita un comando `godot` en el PATH (un shim que ejecute `Godot_v4.7.2-stable_win64_console.exe` alcanza).
+- `git` falla con el certificado SSL de esta máquina; funciona con `git -c http.sslBackend=schannel ...`.
+- Python 3.14 en `C:\Users\Lucas\AppData\Local\Programs\Python\Python314\python.exe` (el `python` del PATH es un alias roto). Usar `PYTHONUTF8=1` con `tools/gen_art.py`.
+- `tools/gen_art.py` regenerado cambia PNG de personajes que no tocaste (versión de Pillow): restaurá con `git checkout -- assets/gen` y quedate solo con los archivos nuevos.
+- Herramientas instaladas con pip: pillow, numpy, scipy, opencv-python-headless, imageio-ffmpeg, rembg (modelo `u2netp` en `~/.u2net/`).
+- Escribir JSON a mano: cuidado con los reemplazos con regex; ya se coló una vez un carácter de control.
+
+## Estado actual (hecho)
+
+- Cabezas pixel art de HERNY (`hero1` y estilos `hero1_*`), PAKO (`pako_*`; los cinco rehenes `friend1`-`friend5` son Pako) y JONY (`jony_*`; `boss_final` es Jony, jefe final y villano).
+- Outfits por foto en `tools/gen_art.py` (`hero_*`, `pako_*`, `jony_*`, `boss_jony`).
+- Baile de la victoria de HERNY: `assets/characters/hero1/dance.png` (12 cuadros 40×48) usado en el festejo (`CharSkin.dance`). Herramienta: `tools/video_to_dance.py`.
+- Menú de pausa en HERNANSLUG: seguir, música sí/no (se recuerda en `user://settings.cfg`) y **volver a HERNAN SIMULATOR** (el cuarto 3D). Textos en `data/game.json` → `pause`. Prueba: `godot --headless --path . --fixed-fps 60 -- --bot=1 --pausetest --max-time=150` debe imprimir `PAUSETEST OK`.
+- Guardar partida: **no hace falta por ahora**.
+
+## Backlog
+
+### A. Pulir el cuarto 3D (Codex) — prioridad alta
+El cuarto de HERNY (menú en primera persona) puede verse mucho mejor: modelos más detallados, iluminación, materiales, la PC, la cerveza, el cigarrillo, la ventana, ambiente nocturno. Ver `docs/PIXEL_3D.md` por la investigación de estilo. Mantener el rendimiento en web (GL Compatibility) y el estilo pixelado.
+
+### B. Cámara con mouse e interacción por clic (Claude lógica + Codex visual)
+- Mover la cámara con el mouse (giro limitado en yaw/pitch alrededor de `scene.camera_home`) sin romper teclado ni joystick.
+- Clic sobre la **cerveza**, el **cigarrillo** y la **PC** ejecuta las mismas acciones que el menú (`room.gd` → `_do("beer" | "smoke" | "pc", source)`), con resaltado al pasar el mouse y cursor adecuado.
+- Lógica (Claude): picking (rayos contra colisionadores simples) y entrada en `scripts/room/room.gd`.
+- Visual (Codex): resaltado/contorno al pasar el mouse, cursor, y que los objetos sean claramente clickeables.
+- Los objetos necesitan nodos con nombre estable y un área de colisión; acordar nombres en `room_scene.gd`.
+
+### C. Opciones de solo diálogo en el cuarto (Claude)
+Objetos que solo dicen una frase (no cuentan en los contadores ni tienen límite). Ejemplo: la **ventana** → "ES UNA LINDA NOCHE AFUERA. PERO ESTOY MEJOR ACÁ." Otras ideas: la heladera, el póster, el ventilador, el celular. Textos en `data/game.json` → `room` (nueva clave, p. ej. `look`). Deben poder elegirse desde la lista y, cuando exista B, con clic.
+
+### D. El bondi: línea 549 de Lomas de Zamora (Codex dibuja, Claude conecta)
+El primer jefe es el colectivo (`boss_bus`, "EL CHOFER"; script `scripts/actors/boss_bus.gd`). Tiene que ser el **549 de Lomas de Zamora**.
+- Lo que se pudo verificar: une la estación Temperley con la Universidad Nacional de Lomas de Zamora y el Cruce de Lomas. Operadora: Micro Ómnibus Temperley S.R.L. según Xcolectivo; Wikipedia menciona traspaso a Yitos S.A. y se contradice, así que no darlo por cierto.
+- **No se encontró el color de pintura.** No inventarlo: pedirle a Lucas una foto o referencia del 549 antes de dibujarlo.
+- Poner el número 549 y un cartel de destino en el frente (el texto del cartel también es dato a confirmar).
+- Fuentes: https://es.wikipedia.org/wiki/L%C3%ADnea_549_(Lomas_de_Zamora) y https://www.xcolectivo.com.ar/colectivo/recorridos.php?linea=549&ciudad=Lomas+de+Zamora&provincia=Gran+Buenos+Aires
+
+### E. Mejorar el recorte de las caras (Codex)
+Las caras están bastante bien, pero el recorte se puede mejorar: máscara de la cabeza sin fondo (rembg), mejor encuadre y retoque a mano de ojos, boca, pelo y barba a 22–24 px (ver `docs/ASSETS.md`).
+Las más flojas: `pako_fiesta` (foto movida y con luz rosada), `jony_cama`, `jony_espejo`, `hero1_joven`. Herramienta: `tools/photo_to_head.py`; las fotos originales solo están en la máquina de Lucas (`originals/`): pedirlas si hacen falta.
+
+### F. Reemplazar personajes por nuevos amigos (más adelante)
+Algunos personajes se pueden reemplazar por nuevos amigos. **Por ahora se dejan como están.**
+
+### G. Baile de la victoria (Codex, opcional)
+El baile sale del video de HERNY (cortado a la altura de las rodillas y con la cara chica). Se puede limpiar a mano cuadro por cuadro o rehacer el cuerpo completo para que baile entero.
+
+## Para el agente que continúa
+
+1. Leé este archivo y las lecturas obligatorias.
+2. Corré `./tools/test.sh` para confirmar que el punto de partida está en `OK`.
+3. Tomá una tarea de la sección que corresponda a tu rol, trabajá en una rama o directo en `master` si Lucas lo indica, y no subas fotos originales.
+4. Al terminar, volvé a correr los tests, actualizá la sección "Estado actual" de este archivo y avisale a Lucas.

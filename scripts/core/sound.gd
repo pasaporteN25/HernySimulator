@@ -9,6 +9,9 @@ var _players: Array[AudioStreamPlayer] = []
 var _music: AudioStreamPlayer
 var _music_name := ""
 var _next := 0
+var music_on := true  # el menú de pausa lo apaga; se recuerda entre partidas
+
+const SETTINGS := "user://settings.cfg"
 
 func _ready() -> void:
 	for i in VOICES:
@@ -19,6 +22,9 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = -14.0
 	add_child(_music)
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS) == OK:
+		music_on = bool(cfg.get_value("audio", "music", true))
 
 func _stream(sound: String) -> AudioStream:
 	if not _cache.has(sound):
@@ -48,7 +54,17 @@ func music(track: String) -> void:
 		return
 	_music_name = track
 	_music.stop()
-	var stream := _stream(track) if track != "" else null
+	var stream := _stream(track) if track != "" and music_on else null
 	if stream != null:
 		_music.stream = stream
 		_music.play()
+
+func set_music_on(on: bool) -> void:
+	music_on = on
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	cfg.set_value("audio", "music", on)
+	cfg.save(SETTINGS)
+	var track := _music_name
+	_music_name = ""
+	music(track)

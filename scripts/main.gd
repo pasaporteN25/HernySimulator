@@ -16,6 +16,8 @@ var options: Dictionary = {}
 var bot: RefCounted
 var room: Node3D  # menú en 3D; los bots y --noroom arrancan en el título
 var total_time := 0.0
+var pause_sel := 0  # opción elegida en el menú de pausa
+const PAUSE_ITEMS := 3  # seguir · música · volver al cuarto
 
 func _ready() -> void:
 	options = _read_options()
@@ -64,6 +66,8 @@ func _on_room_play(source: String) -> void:
 	go("story")
 
 func go(new_state: String) -> void:
+	if new_state == "pause":
+		pause_sel = 0
 	state = new_state
 	state_time = 0.0
 
@@ -123,8 +127,10 @@ func _joined_start() -> bool:
 func _physics_process(delta: float) -> void:
 	state_time += delta
 	total_time += delta
-	if bot != null:
+	if bot != null and not (options.has("pausetest") and state == "pause"):
 		bot.update()
+	if options.has("pausetest"):
+		_pausetest()
 	if options.has("max-time") and total_time > float(options["max-time"]):
 		_log("TIEMPO AGOTADO cam=%d" % (world.cam_x if world != null else -1.0))
 		if world != null:
@@ -165,8 +171,8 @@ func _physics_process(delta: float) -> void:
 				if world.enc_index != enc:
 					_log("encuentro %d superado (vidas %d -> %d)" % [enc, deaths, _lives_total()])
 		"pause":
-			if state_time > 0.2 and _joined_start():
-				go("play")
+			if state_time > 0.2:
+				_pause_input()
 		"gameover":
 			if state_time > 1.2 and _joined_confirm():
 				session.continues += 1
@@ -177,6 +183,52 @@ func _physics_process(delta: float) -> void:
 			if state_time > 10.0 and _joined_confirm():
 				reset("win")
 	overlay.queue_redraw()
+
+## Prueba automática del menú de pausa (--bot=1 --pausetest): baja a MÚSICA, la apaga, baja a
+## VOLVER, y comprueba que termina en el título (sin cuarto 3D en los bots) y con la música apagada.
+var _pt_music_off := false
+
+func _pausetest() -> void:
+	if state == "play" and session.time > 3.0:
+		go("pause")
+	elif state == "pause":
+		var steps := {0.3: "down", 0.5: "fire", 0.9: "down", 1.1: "fire"}
+		var press := ""
+		for t: float in steps:
+			if state_time >= t and state_time < t + 0.05:
+				press = steps[t]
+		Controls.bots["bot0"] = {press: true} if press != "" else {}
+		if state_time > 0.7 and state_time < 0.8:
+			_pt_music_off = not Sound.music_on and pause_sel == 1
+	elif state == "title" and total_time > 3.0:
+		var ok := _pt_music_off and not Sound.music_on
+		Sound.set_music_on(true)
+		print("PAUSETEST %s (musica apagada=%s)" % ["OK" if ok else "FALLO", _pt_music_off])
+		get_tree().quit(0 if ok else 1)
+
+## Menú de pausa: arriba/abajo elige, disparo acepta, start vuelve al juego.
+func _pause_input() -> void:
+	if _joined_start():
+		go("play")
+		return
+	for p: Dictionary in session.players:
+		if Controls.pressed(p.source, "up"):
+			pause_sel = posmod(pause_sel - 1, PAUSE_ITEMS)
+			Sound.play("blip")
+		elif Controls.pressed(p.source, "down"):
+			pause_sel = posmod(pause_sel + 1, PAUSE_ITEMS)
+			Sound.play("blip")
+		elif Controls.pressed(p.source, "fire"):
+			match pause_sel:
+				0:
+					go("play")
+				1:
+					Sound.set_music_on(not Sound.music_on)
+					Sound.play("select")
+				2:
+					Sound.play("select")
+					reset()
+			return
 
 func _lives_total() -> int:
 	var total := 0
