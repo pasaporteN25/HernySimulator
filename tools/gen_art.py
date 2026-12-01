@@ -72,6 +72,12 @@ BODIES = {
     "pako_vaso":       {"shirt": "e4e0d8", "pants": "3a3550", "shoes": "2b2330", "stripe": "5b4a8c"},
     "pako_siesta":     {"shirt": "2f3566", "pants": "1c1c22", "shoes": "f0f0f0", "stripe": "4a5190"},
     "pako_capucha":    {"shirt": "5a5f98", "pants": "36456b", "shoes": "2f6fd0", "stripe": "2b2f55"},
+    # Outfits de las fotos de JONY (el villano)
+    "boss_jony":       {"shirt": "15121a", "pants": "1c1c22", "shoes": "111014", "stripe": "6a2a2a", "wide": 2},
+    "jony_polo":       {"shirt": "1f2540", "pants": "2f3b57", "shoes": "2b2330", "stripe": "a05a8a"},
+    "jony_teatro":     {"shirt": "8a8a8a", "pants": "27324a", "shoes": "3a2a22", "stripe": "6a6a6a"},
+    "jony_cama":       {"shirt": "9fa3aa", "pants": "6b6f76", "shoes": "2b2330", "stripe": "d8d8dc"},
+    "jony_espejo":     {"shirt": "1d2030", "pants": "2a2a33", "shoes": "111014", "stripe": "2f3550"},
     "civil_verde":     {"shirt": "5fa35a", "pants": "6b5338", "shoes": "2b2330"},
     "civil_violeta":   {"shirt": "8d62b8", "pants": "384a63", "shoes": "d9d0c0"},
     "civil_naranja":   {"shirt": "e88b3a", "pants": "4d4d5c", "shoes": "5a3a28"},
