@@ -53,3 +53,8 @@ godot --path . -- --bot=2                         # mirar cómo juega el bot
 En la web los mismos parámetros van en la URL: `?warp=4&god=1`.
 
 Las reglas de diseño para el próximo juego están en [docs/GAME_RULES.md](docs/GAME_RULES.md).
+
+## Licencia
+
+Código y arte generado: MIT (`LICENSE`). Las caras y modelos de personas reales **no** están
+incluidos en esa licencia: todos los derechos reservados (`LICENSE-CHARACTERS.md`).

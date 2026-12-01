@@ -2,3 +2,21 @@
 build/
 __pycache__/
 *.tmp
+
+# Fotos originales de personas: nunca al repositorio (solo las cabezas ya convertidas)
+fotos/
+photos/
+originals/
+*.jpg
+*.jpeg
+*.heic
+*.heif
+
+# Editor y herramientas locales
+.vscode/
+.idea/
+.claude/settings.local.json
+*.zip
+*.import~
+.DS_Store
+Thumbs.db
