@@ -192,16 +192,27 @@ func _victory() -> void:
 	_shade(0.5)
 	draw_rect(Rect2(0, 168, 384, 48), Color("5a3d4e"))
 	draw_rect(Rect2(0, 168, 384, 3), Color("8a6444"))
+	# Luces suaves detrás de los personajes, con bandas de píxeles sobre el piso.
+	draw_colored_polygon(PackedVector2Array([Vector2(48, 0), Vector2(81, 0), Vector2(153, 168), Vector2(80, 168)]), Color(1.0, 0.79, 0.49, 0.08))
+	draw_colored_polygon(PackedVector2Array([Vector2(299, 0), Vector2(330, 0), Vector2(307, 168), Vector2(230, 168)]), Color(0.49, 0.70, 1.0, 0.07))
+	for i in 12:
+		draw_rect(Rect2(i * 34, 178 + (i % 2) * 18, 18, 1), Color("704f5b"))
+	_party_confetti(clock)
 	var guests := ["friend1", "friend2", "friend3", "friend4", "friend5", "boss_final", "boss_bus", "npc1", "npc2"]
 	for i in guests.size():
 		var x := 20.0 + i * 43.0
 		var hop := roundf(maxf(sin(clock * 6.0 + i * 1.7), 0.0) * 5.0)
+		draw_rect(Rect2(x - 10, 159, 20, 2), Color(0.06, 0.04, 0.09, 0.4))
 		CharSkin.draw(self, Data.game, guests[i], "idle", clock + i, 1 if x < 192 else -1, Vector2(x, 160 - hop))
 	_cake(Vector2(192, 196))
+	# La sombra fija da apoyo al recorte incluso cuando cambia de postura.
+	draw_rect(Rect2(102, 203, 36, 3), Color(0.06, 0.04, 0.09, 0.45))
 	if not CharSkin.dance(self, "hero1", clock, 1, Vector2(120, 204), Color.WHITE, 2):
 		CharSkin.draw(self, Data.game, "hero1", "jump" if _blink(2.0) else "idle", clock, 1, Vector2(120, 204), Color.WHITE, 2)
 	if main.session.players.size() > 1:
-		CharSkin.draw(self, Data.game, "hero2", "idle", clock, -1, Vector2(264, 204), Color.WHITE, 2)
+		draw_rect(Rect2(246, 203, 36, 3), Color(0.06, 0.04, 0.09, 0.45))
+		var partner_hop := roundf(maxf(sin(clock * 4.0), 0.0) * 3.0)
+		CharSkin.draw(self, Data.game, "hero2", "idle", clock, -1, Vector2(264, 204 - partner_hop), Color.WHITE, 2)
 	var title := Data.fmt(Data.game.party.headline)
 	var scale := 3 if Txt.width(title, 3) <= 374 else 2
 	var y := 6.0
@@ -223,6 +234,9 @@ func _victory() -> void:
 				Vector2(192, y + 12 + i * 11), SKY if i == 0 else RED, 1, 1)
 	if t > 10.0 and _blink(1.5):
 		Txt.draw(self, "DISPARO PARA VOLVER AL INICIO", Vector2(192, 206), Color.WHITE, 1, 1)
+
+func _party_confetti(clock: float) -> void:
+	# Detrás de los invitados y los textos, para que el festejo no los tape.
 	var colors := [YELLOW, SKY, RED, Color("9af07a"), Color("d8a0ff")]
 	for i in 90:
 		var x := fmod(i * 67.0 + sin(clock * 2.0 + i) * 12.0, 384.0)
