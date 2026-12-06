@@ -42,6 +42,7 @@ Si una tarea mezcla ambos, la lógica la hace Claude y deja ganchos claros (nomb
 - Baile de la victoria de HERNY: `assets/characters/hero1/dance.png` (12 cuadros 40×48) usado en el festejo (`CharSkin.dance`). Herramienta: `tools/video_to_dance.py`.
 - Menú de pausa en HERNANSLUG: seguir, música sí/no (se recuerda en `user://settings.cfg`) y **volver a HERNAN SIMULATOR** (el cuarto 3D). Textos en `data/game.json` → `pause`. Prueba: `godot --headless --path . --fixed-fps 60 -- --bot=1 --pausetest --max-time=150` debe imprimir `PAUSETEST OK`.
 - Guardar partida: **no hace falta por ahora**.
+- Avances visuales de A y D: cuarto con escritorio, parlantes, ventana y objetos más detallados; monitor con paisaje nocturno y reflejo sutil; 549 redibujado con puertas animadas, franjas, ventanillas y frente. Las teclas y luces del cuarto usan MultiMesh para reducir llamadas. El cuarto suma repisa y taza; las franjas del 549 son más legibles y el festejo tiene luces, sombras y movimiento adicional. El baile original sigue cortado a las rodillas. Todavía falta probar rendimiento en web y pulir según devolución de Lucas.
 
 ## Backlog
 
