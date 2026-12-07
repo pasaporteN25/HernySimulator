@@ -1,5 +1,9 @@
 extends Node3D
 
+const RoomHands := preload("res://scripts/room/room_hands.gd")
+
+const DeskProps := preload("res://scripts/room/desk_props.gd")
+
 var camera: Camera3D
 var camera_home: Transform3D
 var camera_zoom: Transform3D
@@ -20,6 +24,7 @@ var beer_arm: Node3D
 var cig_arm: Node3D
 var beer_wrist: Marker3D
 var cig_wrist: Marker3D
+var hands := RoomHands.new()
 
 
 func _material(color: Color, emissive: bool = false) -> StandardMaterial3D:
@@ -97,12 +102,6 @@ func _cylinder(parent: Node3D, node_name: String, pos: Vector3, radius: float, h
 	instance.material_override = material
 	instance.position = pos
 	parent.add_child(instance)
-	return instance
-
-
-func _taper(parent: Node3D, node_name: String, radius_bottom: float, radius_top: float, material: Material) -> MeshInstance3D:
-	var instance := _cylinder(parent, node_name, Vector3.ZERO, radius_bottom, 1.0, material)
-	(instance.mesh as CylinderMesh).top_radius = radius_top
 	return instance
 
 
@@ -398,50 +397,15 @@ func build() -> void:
 	for i in range(3):
 		var butt := _cylinder(self, "CigaretteButt", Vector3(-0.52 + i * 0.05, 0.85, -0.25), 0.009, 0.07, cream)
 		butt.rotation.z = PI / 2.0
-	_box(self, "CigarettePack", Vector3(-0.68, 0.84, -0.21), Vector3(0.12, 0.045, 0.20), cream)
-	_box(self, "PackStripe", Vector3(-0.68, 0.865, -0.21), Vector3(0.12, 0.006, 0.06), red)
+	DeskProps.add_pack(self, Vector3(-0.68, 0.828, -0.21))
 	_box(self, "Lighter", Vector3(-0.51, 0.83, -0.13), Vector3(0.035, 0.025, 0.08), red)
 	_box(self, "LighterCap", Vector3(-0.51, 0.833, -0.17), Vector3(0.036, 0.027, 0.018), metal)
 	beer = Node3D.new()
 	beer.name = "Beer"
 	beer.position = Vector3(0.65, 0.81, -0.22)
 	add_child(beer)
-	var can_gold := _material(Color("bca04f"))
-	can_gold.roughness = 0.37
-	_cylinder(beer, "Can", Vector3(0, 0.09, 0), 0.045, 0.18, can_gold)
-	_cylinder(beer, "CanBand", Vector3(0, 0.10, 0), 0.046, 0.047, red)
-	for y in [0.074, 0.126]:
-		_cylinder(beer, "CanBandPinstripe", Vector3(0, y, 0), 0.046, 0.005, cream)
-	_cylinder(beer, "CanRim", Vector3(0, 0.012, 0), 0.046, 0.012, metal)
-	_cylinder(beer, "CanLip", Vector3(0, 0.176, 0), 0.046, 0.013, metal)
-	_cylinder(beer, "CanTop", Vector3(0, 0.181, 0), 0.042, 0.008, metal)
-	_rounded(beer, "CanOpening", Vector3(0, 0.186, -0.019), Vector3(0.029, 0.002, 0.021), black)
-	_rounded(beer, "CanTab", Vector3(0, 0.188, 0.007), Vector3(0.020, 0.004, 0.033), cream)
-	var skin := _material(Color("c88e70"))
-	var skin_shadow := _material(Color("a86b55"))
-	var nail := _material(Color("e4b3a0"))
-	var sleeve := _material(Color("415d76"))
-	var sleeve_cuff := _material(Color("30455d"))
-	var beer_hand := Node3D.new()
-	beer_hand.name = "Hand"
-	beer.add_child(beer_hand)
-	_rounded(beer_hand, "Palm", Vector3(0.051, 0.073, 0.033), Vector3(0.086, 0.094, 0.079), skin).rotation.z = -0.28
-	_rounded(beer_hand, "Thumb", Vector3(0.035, 0.112, -0.014), Vector3(0.071, 0.026, 0.025), skin).rotation.z = 0.45
-	for i in range(4):
-		var y := 0.046 + i * 0.018
-		var finger := _rounded(beer_hand, "Finger", Vector3(0.014, y, 0.050), Vector3(0.076 - absf(i - 1.5) * 0.013, 0.019, 0.028), skin)
-		finger.rotation.y = -0.27
-		# Cada dedo se curva alrededor de la lata; punta y uña separan la silueta.
-		var tip := _rounded(beer_hand, "FingerTip", Vector3(-0.018, y, 0.041), Vector3(0.024, 0.017, 0.024), skin)
-		tip.rotation.y = -0.55
-		_rounded(beer_hand, "Nail", Vector3(-0.022, y + 0.001, 0.051), Vector3(0.012, 0.010, 0.004), nail)
-		_rounded(beer_hand, "Knuckle", Vector3(0.046, y, 0.056), Vector3(0.019, 0.016, 0.010), skin_shadow)
-	beer_wrist = Marker3D.new()
-	beer_wrist.name = "Wrist"
-	beer_wrist.position = Vector3(0.068, 0.036, 0.059)
-	beer_hand.add_child(beer_wrist)
-	_rounded(beer_wrist, "WristJoint", Vector3.ZERO, Vector3(0.058, 0.065, 0.067), skin)
-	beer_hand.visible = false
+	DeskProps.add_can(beer)
+	beer_wrist = hands.beer_grip(beer)
 	beer_rest = beer.transform
 	cigarette = Node3D.new()
 	cigarette.name = "Cigarette"
@@ -455,23 +419,7 @@ func build() -> void:
 	smoke_origin.name = "SmokeOrigin"
 	smoke_origin.position = Vector3(0, 0.076, 0)
 	cigarette.add_child(smoke_origin)
-	var cig_hand := Node3D.new()
-	cig_hand.name = "Hand"
-	cigarette.add_child(cig_hand)
-	_rounded(cig_hand, "Palm", Vector3(0.034, -0.032, 0.020), Vector3(0.069, 0.071, 0.054), skin).rotation.z = -0.35
-	for z in [-0.013, 0.013]:
-		_rounded(cig_hand, "PinchingFinger", Vector3(0.011, 0.003, z), Vector3(0.019, 0.061, 0.019), skin).rotation.z = 0.37
-		_rounded(cig_hand, "FingerTip", Vector3(-0.002, 0.028, z), Vector3(0.018, 0.020, 0.019), skin)
-		_rounded(cig_hand, "Nail", Vector3(-0.002, 0.031, z + 0.009), Vector3(0.010, 0.012, 0.003), nail)
-	for x in [0.035, 0.052]:
-		_rounded(cig_hand, "CurledFinger", Vector3(x, -0.020, 0.037), Vector3(0.020, 0.048, 0.024), skin).rotation.z = -0.35
-	_rounded(cig_hand, "Thumb", Vector3(0.016, -0.022, 0.044), Vector3(0.022, 0.044, 0.022), skin).rotation.z = 0.59
-	cig_wrist = Marker3D.new()
-	cig_wrist.name = "Wrist"
-	cig_wrist.position = Vector3(0.061, -0.057, 0.029)
-	cig_hand.add_child(cig_wrist)
-	_rounded(cig_wrist, "WristJoint", Vector3.ZERO, Vector3(0.050, 0.054, 0.051), skin)
-	cig_hand.visible = false
+	cig_wrist = hands.cigarette_grip(cigarette)
 	cig_rest = cigarette.transform
 	camera = Camera3D.new()
 	camera.name = "Camera"
@@ -482,25 +430,14 @@ func build() -> void:
 	camera.current = true
 	# El rebote del escritorio mantiene legible la piel en las poses cerca de cámara.
 	_light(self, "DeskBounce", Vector3(0.03, 0.87, 0.39), Color("e5bfa5"), 0.47, 1.27)
-	beer_arm = _make_forearm("BeerArm", skin, sleeve, sleeve_cuff)
-	cig_arm = _make_forearm("CigaretteArm", skin, sleeve, sleeve_cuff)
+	beer_arm = hands.make_arm(self, "BeerArm")
+	cig_arm = hands.make_arm(self, "CigaretteArm")
 	camera_home = camera.global_transform
 	var zoom := Transform3D(Basis.IDENTITY, Vector3(0, 1.23, -0.31))
 	camera_zoom = global_transform * zoom
 	set_daylight(0.12)
 	beer_drink = camera.transform * Transform3D(Basis.IDENTITY, Vector3(0.125, -0.20, -0.43))
 	cig_smoke = camera.transform * Transform3D(Basis.from_euler(Vector3(-0.65, 0, -0.75)), Vector3(-0.15, -0.13, -0.45))
-
-
-func _make_forearm(node_name: String, skin: Material, sleeve: Material, cuff: Material) -> Node3D:
-	var arm := Node3D.new()
-	arm.name = node_name
-	arm.visible = false
-	add_child(arm)
-	_taper(arm, "Forearm", 0.024, 0.038, skin)
-	_taper(arm, "Sleeve", 0.040, 0.061, sleeve)
-	_taper(arm, "Cuff", 0.042, 0.045, cuff)
-	return arm
 
 
 # El reloj del cuarto gobierna luz y cielo, sin sombras dinámicas costosas.
@@ -517,28 +454,5 @@ func set_daylight(amount: float) -> void:
 
 
 func update_arms() -> void:
-	_position_arm(beer_arm, beer_wrist, 1.0)
-	_position_arm(cig_arm, cig_wrist, -1.0)
-
-
-func _position_arm(arm: Node3D, wrist: Marker3D, side: float) -> void:
-	arm.visible = wrist.is_visible_in_tree()
-	if not arm.visible:
-		return
-	var start := to_local(wrist.global_position)
-	# El anclaje acompaña la cámara y queda debajo del encuadre en todo el gesto.
-	var elbow := to_local(camera.global_transform * Vector3(side * 0.37, -0.46, -0.20))
-	var span := elbow - start
-	var length := span.length()
-	arm.position = start
-	arm.basis = Basis(Quaternion(Vector3.UP, span / length))
-	var cuff_at := minf(0.117, length * 0.46)
-	var forearm := arm.get_node("Forearm") as MeshInstance3D
-	forearm.position.y = cuff_at * 0.5
-	forearm.scale.y = cuff_at + 0.008
-	var sleeve := arm.get_node("Sleeve") as MeshInstance3D
-	sleeve.position.y = (length + cuff_at) * 0.5
-	sleeve.scale.y = length - cuff_at
-	var cuff := arm.get_node("Cuff") as MeshInstance3D
-	cuff.position.y = cuff_at
-	cuff.scale.y = 0.030
+	hands.pose_arm(beer_arm, beer_wrist, camera, 1.0)
+	hands.pose_arm(cig_arm, cig_wrist, camera, -1.0)

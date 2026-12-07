@@ -6,12 +6,9 @@ signal play_requested(source: String)
 
 const RoomScene := preload("res://scripts/room/room_scene.gd")
 const ScreenDraw := preload("res://scripts/room/screen_draw.gd")
-const ACTIONS := ["smoke", "beer", "pc", "music", "play"]
 const MAX_PER_ACTION := 12  # después de esto el cuarto se queja y no deja seguir
 
 var scene: Node3D
-var selected := 0
-var menu_side := 1
 var busy := false
 var caption := ""
 var fade := 0.0
@@ -24,6 +21,11 @@ var _puff: CPUParticles3D
 var _exhale: CPUParticles3D
 var _tween: Tween
 var _beer_tilt := 0.0
+var camera_yaw := 0.0
+var pc_menu_open := false
+var pc_selected := 0
+
+const PC_ACTIONS := ["sound", "exit", "play", "videos"]
 
 func _ready() -> void:
 	scene = RoomScene.new()
@@ -108,22 +110,14 @@ func enter(result := "") -> void:
 	busy = false
 	fade = 0.0
 	_beer_tilt = 0.0
-	selected = ACTIONS.size() - 1 if result != "" else 0
+	camera_yaw = 0.0
+	pc_menu_open = false
 	caption = Data.fmt(Data.game.room.lines[result]) if result != "" else Data.fmt(Data.game.room.intro)
 	Sound.music("room")
 
 func leave() -> void:
 	visible = false
 	scene.camera.current = false
-
-func labels() -> Array:
-	var out: Array = []
-	for id: String in ACTIONS:
-		if id == "music":
-			out.append("%s: %s" % [Data.game.pause.music, Data.game.pause.on if Sound.music_on else Data.game.pause.off])
-		else:
-			out.append(Data.fmt(str(Data.game.room.actions[id]).replace("{title}", Data.game.title)))
-	return out
 
 func clock_text() -> String:
 	var cycle: float = maxf(float(Data.game.room.day_cycle_seconds), 1.0)
@@ -144,34 +138,115 @@ func update(delta: float) -> void:
 	scene.fan.rotation.y += delta * 5.0
 	scene.update_arms()
 	if not busy:
-		scene.camera.global_transform = scene.camera_home * Transform3D(
-			Basis(Vector3.RIGHT, sin(time * 0.5) * 0.006) * Basis(Vector3.UP, sin(time * 0.37) * 0.008),
-			Vector3(0.0, sin(time * 1.1) * 0.004, 0.0))
+		_apply_camera_yaw()
 	scene.monitor_light.light_energy = 1.4 + sin(time * 7.0) * 0.05 + (0.3 if _screen.mode == "browser" else 0.0)
-	if busy:
+	if busy or not pc_menu_open:
 		return
 	for source: String in Controls.sources():
 		if Controls.pressed(source, "up"):
-			selected = posmod(selected - 1, ACTIONS.size())
+			pc_selected = posmod(pc_selected - 1, PC_ACTIONS.size())
+			_screen.pc_selected = pc_selected
 			Sound.play("blip")
 		elif Controls.pressed(source, "down"):
-			selected = posmod(selected + 1, ACTIONS.size())
-			Sound.play("blip")
-		elif Controls.pressed(source, "left"):
-			menu_side = -1
-			Sound.play("blip")
-		elif Controls.pressed(source, "right"):
-			menu_side = 1
+			pc_selected = posmod(pc_selected + 1, PC_ACTIONS.size())
+			_screen.pc_selected = pc_selected
 			Sound.play("blip")
 		elif Controls.confirm_pressed(source):
-			_do(ACTIONS[selected], source)
+			_pc_action(PC_ACTIONS[pc_selected], source)
 			return
 
-func _do(id: String, source: String) -> void:
-	if id == "music":
-		Sound.set_music_on(not Sound.music_on)
-		Sound.play("blip")
+func _input(event: InputEvent) -> void:
+	if not visible:
 		return
+	if event is InputEventMouseMotion:
+		# El puntero rota el cuello, no desplaza la cámara. Los extremos recorren
+		# media vuelta y quedan limitados para que nunca se vea detrás del jugador.
+		var width := maxf(get_viewport().get_visible_rect().size.x, 1.0)
+		var fraction := clampf(event.position.x / width, 0.0, 1.0)
+		camera_yaw = lerpf(-PI * 0.5, PI * 0.5, fraction)
+		if not busy:
+			_apply_camera_yaw()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not busy:
+		_handle_click(event.position)
+
+func _apply_camera_yaw() -> void:
+	var origin: Vector3 = scene.camera_home.origin
+	var basis: Basis = Basis(Vector3.UP, camera_yaw) * scene.camera_home.basis
+	scene.camera.global_transform = Transform3D(basis, origin)
+
+func _handle_click(position: Vector2) -> void:
+	var origin: Vector3 = scene.camera.project_ray_origin(position)
+	var direction: Vector3 = scene.camera.project_ray_normal(position).normalized()
+	# La pantalla está en el plano z=-0.762 y mide 0.8×0.45 unidades.
+	if absf(direction.z) > 0.0001:
+		var distance: float = (-0.762 - origin.z) / direction.z
+		if distance > 0.0:
+			var point: Vector3 = origin + direction * distance
+			if absf(point.x) <= 0.40 and absf(point.y - 1.23) <= 0.225:
+				var sy: float = (0.5 - (point.y - 1.23) / 0.45) * 144.0
+				if pc_menu_open:
+					var index := clampi(int((sy - 34.0) / 25.0), 0, PC_ACTIONS.size() - 1)
+					pc_selected = index
+					_screen.pc_selected = index
+					_pc_action(PC_ACTIONS[index], "kb1")
+				else:
+					pc_menu_open = true
+					pc_selected = 0
+					_screen.pc_selected = 0
+					_screen.set_mode("pc_menu")
+				Sound.play("blip")
+				return
+	# Objetos del escritorio y parlantes: rayos contra esferas simples para no
+	# requerir colisionadores en cada pieza decorativa del cuarto.
+	var targets := [
+		{"name": "speaker", "center": Vector3(-0.56, 0.96, -0.80), "radius": 0.16},
+		{"name": "speaker", "center": Vector3(0.56, 0.96, -0.80), "radius": 0.16},
+		{"name": "cigarette", "center": Vector3(-0.47, 0.87, -0.25), "radius": 0.11},
+		{"name": "beer", "center": Vector3(0.65, 0.90, -0.22), "radius": 0.10},
+		{"name": "pc", "center": Vector3(0, 1.22, -0.91), "radius": 0.34},
+	]
+	var nearest := INF
+	var hit := ""
+	for target: Dictionary in targets:
+		var offset: Vector3 = origin - target.center
+		var b := offset.dot(direction)
+		var c := offset.length_squared() - float(target.radius) * float(target.radius)
+		var discriminant := b * b - c
+		if discriminant < 0.0:
+			continue
+		var distance := -b - sqrt(discriminant)
+		if distance > 0.0 and distance < nearest:
+			nearest = distance
+			hit = str(target.name)
+	match hit:
+		"speaker":
+			Sound.set_music_on(not Sound.music_on)
+			Sound.play("blip")
+		"cigarette":
+			_do("smoke", "kb1")
+		"beer":
+			_do("beer", "kb1")
+		"pc":
+			pc_menu_open = true
+			pc_selected = 0
+			_screen.set_mode("pc_menu")
+
+func _pc_action(id: String, source: String) -> void:
+	match id:
+		"sound":
+			Sound.set_music_on(not Sound.music_on)
+			Sound.play("blip")
+			_screen.queue_redraw()
+		"exit":
+			get_tree().quit()
+		"play":
+			pc_menu_open = false
+			_do("play", source)
+		"videos":
+			pc_menu_open = false
+			_do("pc", source)
+
+func _do(id: String, source: String) -> void:
 	if id != "play" and counts[id] >= MAX_PER_ACTION:
 		caption = Data.fmt(Data.game.room.lines.limit)
 		Sound.play("hurt", 1.4)

@@ -67,7 +67,6 @@ func _backdrop(scroll: float) -> void:
 ## Encima del cuarto en 3D: lista de acciones, contadores y el comentario de {hero1}.
 func _room() -> void:
 	var room: Node3D = main.room
-	var rows: Array = room.labels()
 	draw_rect(Rect2(0, 0, 384, 15), Color(0.05, 0.02, 0.1, 0.7))
 	Txt.draw(self, room.header(), Vector2(6, 3), YELLOW)
 	var counters: Dictionary = Data.game.room.counters
@@ -75,25 +74,9 @@ func _room() -> void:
 	for id: String in ["smoke", "beer", "pc"]:
 		summary += "%s %d   " % [counters[id], room.counts[id]]
 	Txt.draw(self, summary.strip_edges(), Vector2(378, 3), SKY, 1, 2)
-	var width := 0
-	for row: String in rows:
-		width = maxi(width, Txt.width(row))
-	# Dos opciones visibles; izquierda/derecha mueve el panel entre los bordes.
-	var top := 22.0
-	var panel_x := 380.0 - float(width + 26) if room.menu_side > 0 else 4.0
-	if not room.busy:
-		draw_rect(Rect2(panel_x, top - 4, width + 26, 43), Color(0.05, 0.02, 0.1, 0.86))
-		draw_rect(Rect2(panel_x, top - 4, width + 26, 43), Color("75637c"), false)
-		for row in 2:
-			var index: int = posmod(room.selected + row, rows.size())
-			if row == 0:
-				draw_rect(Rect2(panel_x + 2, top - 1, width + 22, 11), Color(0.36, 0.26, 0.19, 0.8))
-			Txt.draw(self, rows[index], Vector2(panel_x + 18, top + row * 13), YELLOW if row == 0 else Color.WHITE)
-			if row == 0:
-				Txt.draw(self, ">", Vector2(panel_x + 6, top), YELLOW)
-		Txt.draw(self, Data.game.room.menu_hint, Vector2(panel_x + 6, top + 27), SKY)
 	draw_rect(Rect2(0, 200, 384, 16), Color(0.05, 0.02, 0.1, 0.78))
 	Txt.draw(self, room.caption, Vector2(192, 204), Color.WHITE, 1, 1)
+	Txt.draw(self, Data.game.room.pointer_hint, Vector2(5, 204), SKY)
 	if room.fade > 0.0:
 		draw_rect(Rect2(0, 0, 384, 216), Color(0, 0, 0, room.fade))
 
