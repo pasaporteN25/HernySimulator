@@ -2,7 +2,7 @@
 
 Un juego de acción estilo 16 bits hecho como regalo de cumpleaños. A HERNY le afanaron la torta y secuestraron a los invitados: hay que recorrer el barrio, rescatar amigos y recuperar la torta.
 
-Se puede jugar solo o de a dos en la misma pantalla. Al abrirlo aparece el cuarto de HERNY; elegí **JUGAR AL HERNANSLUG** para empezar.
+Se puede jugar solo o de a dos en la misma pantalla. Al abrirlo aparece el cuarto de HERNY; elegí **JUGAR AL HERNANSLUG** para empezar. Mientras estás en el cuarto, el reloj avanza: un día completo dura diez minutos reales.
 
 ## Controles
 
@@ -12,7 +12,7 @@ Se puede jugar solo o de a dos en la misma pantalla. Al abrirlo aparece el cuart
 | Jugador 2 | Flechas | Z o coma | X o punto | C o guion |
 | Joystick | Palanca o cruceta | X | A | B, Y o RB |
 
-El primer jugador en disparar entra a la partida; el segundo puede sumarse durante el juego. Abajo te agachás y arriba apunta hacia arriba. Usá Esc, P o Start para pausar. La música se puede activar o desactivar desde el menú del cuarto o la pausa.
+El primer jugador en disparar entra a la partida; el segundo puede sumarse durante el juego. Abajo te agachás y arriba apunta hacia arriba. Usá Esc, P o Start para pausar. La música se puede activar o desactivar desde el menú del cuarto o la pausa. En el cuarto también podés consultar los cinco mejores puntajes guardados en esa computadora; al ganar o terminar una partida frente al jefe final podés dejar tu nombre si entrás al top.
 
 ## Jugar en Windows
 

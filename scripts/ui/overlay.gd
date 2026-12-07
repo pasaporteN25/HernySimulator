@@ -3,6 +3,7 @@ extends Node2D
 
 const CharSkin := preload("res://scripts/actors/skin.gd")
 const Player := preload("res://scripts/actors/player.gd")
+const Leaderboard := preload("res://scripts/core/leaderboard.gd")
 const SKY_TEX := preload("res://assets/gen/sky.png")
 const SKYLINE_TEX := preload("res://assets/gen/skyline.png")
 const STREET_TEX := preload("res://assets/gen/zone1.png")
@@ -49,6 +50,10 @@ func _draw() -> void:
 				Txt.draw(self, "APRETÁ DISPARO PARA CONTINUAR", Vector2(192, 168), Color.WHITE, 1, 1)
 		"victory":
 			_victory()
+		"records":
+			_records()
+		"record_entry":
+			_record_entry()
 
 func _shade(alpha: float) -> void:
 	draw_rect(Rect2(0, 0, 384, 216), Color(0.05, 0.02, 0.1, alpha))
@@ -88,6 +93,43 @@ func _room() -> void:
 	Txt.draw(self, room.caption, Vector2(192, 204), Color.WHITE, 1, 1)
 	if room.fade > 0.0:
 		draw_rect(Rect2(0, 0, 384, 216), Color(0, 0, 0, room.fade))
+
+func _records() -> void:
+	_shade(0.87)
+	var labels: Dictionary = Data.game.records
+	Txt.draw(self, labels.title, Vector2(192, 20), YELLOW, 2, 1)
+	if main.leaderboard.entries.is_empty():
+		Txt.draw(self, labels.empty, Vector2(192, 88), Color.WHITE, 1, 1)
+	else:
+		for i in main.leaderboard.entries.size():
+			var entry: Dictionary = main.leaderboard.entries[i]
+			var y: int = 60 + i * 19
+			Txt.draw(self, "%d." % (i + 1), Vector2(74, y), YELLOW)
+			Txt.draw(self, str(entry.name), Vector2(100, y), Color.WHITE)
+			Txt.draw(self, "%06d" % int(entry.score), Vector2(310, y), SKY, 1, 2)
+	Txt.draw(self, labels.back, Vector2(192, 192), Color.WHITE, 1, 1)
+
+
+func _record_entry() -> void:
+	_backdrop(0.0)
+	_shade(0.85)
+	var labels: Dictionary = Data.game.records
+	Txt.draw(self, labels.entry_title, Vector2(192, 20), YELLOW, 2, 1)
+	var slot: int = main.record_pending[0]
+	Txt.draw(self, str(labels.entry_prompt) % [slot + 1, int(main.session.players[slot].score)], Vector2(192, 54), SKY, 1, 1)
+	for i in 10:
+		var x := 111 + i * 17
+		var selected: bool = i == main.record_cursor
+		var letter: int = main.record_letters[i]
+		var glyph: String = "_" if letter < 0 else Leaderboard.ALPHABET[letter]
+		Txt.draw(self, glyph, Vector2(x, 93), YELLOW if selected else Color.WHITE, 2)
+		if selected:
+			draw_rect(Rect2(x - 1, 114, 13, 2), SKY)
+	Txt.draw(self, labels.entry_hint, Vector2(192, 146), Color.WHITE, 1, 1)
+	Txt.draw(self, labels.entry_save, Vector2(192, 166), Color.WHITE, 1, 1)
+	if main.record_error:
+		Txt.draw(self, labels.entry_error, Vector2(192, 186), RED, 1, 1)
+
 
 func _title() -> void:
 	var scroll := pingpong(main.total_time * 18.0, 1300.0)

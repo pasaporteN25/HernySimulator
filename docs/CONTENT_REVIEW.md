@@ -28,7 +28,7 @@ Los cinco rehenes representan a PAKO con distintos estilos; JONY es el jefe fina
 
 ## Cuarto
 
-**Encabezado:** EL CUARTO DE {hero1} · 03:17
+**Encabezado:** EL CUARTO DE {hero1} · {clock} (reloj del cuarto; comienza a las 03:17)
 
 **Entrada:** SÁBADO A LA NOCHE. ¿QUÉ HACEMOS?
 

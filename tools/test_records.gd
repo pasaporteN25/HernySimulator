@@ -1,0 +1,61 @@
+extends SceneTree
+func _initialize() -> void:
+	call_deferred("verify")
+func verify() -> void:
+	var board = load("res://scripts/core/leaderboard.gd").new()
+	board.path = "user://records_test_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	board.load_scores()
+	assert(board.entries.is_empty())
+	for i in 6:
+		assert(board.add_score("jugador%d" % i, i * 100))
+	assert(board.entries.size() == 5)
+	assert(board.entries[0].score == 500)
+	assert(board.entries[4].score == 100)
+	assert(not board.qualifies(100))
+	assert(board.clean_name("ABC-1234567890") == "ABC1234567")
+	var second = load("res://scripts/core/leaderboard.gd").new()
+	second.path = board.path
+	second.load_scores()
+	assert(second.entries.size() == 5 and second.entries[0].name == "JUGADOR5")
+	var main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	main.leaderboard.path = board.path
+	main.leaderboard.load_scores()
+	main.session.players = [{"source": "kb1", "score": 900}, {"source": "kb2", "score": 800}]
+	main._begin_records("win")
+	assert(main.state == "record_entry" and main.record_pending.size() == 2)
+	main.record_letters[0] = 0
+	assert(main.record_name() == "A")
+	assert(main.leaderboard.add_score(main.record_name(), 900))
+	main.record_pending.pop_front()
+	main._next_record()
+	assert(main.state == "record_entry" and main.record_pending[0] == 1)
+	main.record_pending.pop_front()
+	main._next_record()
+	assert(main.state == "room")
+	main._show_records()
+	assert(main.state == "records")
+	# La derrota solo ofrece guardar si el último jefe estaba activo.
+	main.session.players = [{"source": "kb1", "score": 1200, "kills": 0}]
+	main.start_world()
+	main.world._spawn_boss("asador", Vector2(300, 154))
+	main._on_game_over()
+	assert(main.final_boss_loss)
+	main.state_time = main.CONTINUE_SECONDS + 1.0
+	main._physics_process(0.0)
+	assert(main.state == "record_entry" and main.record_return == "lose")
+	main.reset()
+	main.session.players = [{"source": "kb1", "score": 1200, "kills": 0}]
+	main.start_world()
+	main.world._spawn_boss("bus", Vector2(300, 184))
+	main._on_game_over()
+	assert(not main.final_boss_loss)
+	main.state_time = main.CONTINUE_SECONDS + 1.0
+	main._physics_process(0.0)
+	assert(main.state == "room")
+	main.overlay.queue_redraw()
+	await process_frame
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(board.path))
+	print("RECORDS TEST OK")
+	main.queue_free()
+	quit()

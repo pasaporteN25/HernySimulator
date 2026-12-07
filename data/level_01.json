@@ -4,7 +4,7 @@
   "zones": [
     { "x": 0,    "name": "LA CUADRA",              "bg": "zone1" },
     { "x": 1760, "name": "LA AVENIDA",             "bg": "zone2" },
-    { "x": 3640, "name": "EL CLUB SOCIAL",         "bg": "zone3" }
+    { "x": 3640, "name": "EL CLUB SOCIAL",         "bg": "zone3", "music": "level_final" }
   ],
   "checkpoints": [0, 1760, 2780, 3640, 5040],
 

@@ -6,6 +6,7 @@ const SIZE := Vector2(256, 144)
 const BLUE := Color("1f3b73")
 const YELLOW := Color("ffe066")
 
+var clock_text := "03:17"
 var mode := "desktop"
 var step := 0  # paso del chiste del navegador
 var time := 0.0
@@ -65,7 +66,7 @@ func _desktop() -> void:
 	for i in 3:
 		draw_rect(Rect2(45 + i * 10, 135, 7, 7), Color("7895b7"))
 	Txt.draw(self, "INICIO", Vector2(4, 134), Color.WHITE)
-	Txt.draw(self, "03:17", Vector2(252, 134), Color.WHITE, 1, 2)
+	Txt.draw(self, clock_text, Vector2(252, 134), Color.WHITE, 1, 2)
 
 func _icon(at: Vector2, label: String, color: Color) -> void:
 	draw_rect(Rect2(at, Vector2(18, 18)), Color("16101e"))

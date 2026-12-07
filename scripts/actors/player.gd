@@ -25,6 +25,7 @@ var crouching := false
 var invuln := 2.0
 var cooldown := 0.0
 var melee_time := 0.0
+var throw_time := 0.0
 var dead_time := 0.0
 var air_time := 0.0
 var knock := 0.0
@@ -44,6 +45,7 @@ func tick(delta: float) -> void:
 	invuln -= delta
 	flash -= delta
 	melee_time -= delta
+	throw_time -= delta
 	knock -= delta
 	if out:
 		visible = false
@@ -138,6 +140,7 @@ func attack() -> void:
 			weapon = "pistola"
 
 func throw_grenade() -> void:
+	throw_time = 0.28
 	grenades -= 1
 	var v := Vector2(facing * 150.0, -190.0)
 	if aim.y < 0.0:
@@ -206,7 +209,11 @@ func _draw() -> void:
 
 func _draw_arm() -> void:
 	var angle := aim.angle()
-	if melee_time > 0.0:
+	if throw_time > 0.0:
+		angle = lerpf(-1.8, -0.3, 1.0 - throw_time / 0.28)
+		if facing < 0:
+			angle = PI - angle
+	elif melee_time > 0.0:
 		angle = lerpf(-1.4, 0.7, 1.0 - melee_time / 0.18)
 		if facing < 0:
 			angle = PI - angle
@@ -215,7 +222,9 @@ func _draw_arm() -> void:
 	draw_rect(Rect2(-1, -3, 9, 5), Color("16101e"))
 	draw_rect(Rect2(0, -2, 6, 3), sleeve)
 	draw_rect(Rect2(6, -2, 3, 4), Color("e8b48a"))
-	if melee_time > 0.0:  # ojotazo
+	if throw_time > 0.0:
+		draw_circle(Vector2(10, -1), 3.0, Color("e8b48a"))
+	elif melee_time > 0.0:  # ojotazo
 		draw_rect(Rect2(8, -4, 12, 6), Color("16101e"))
 		draw_rect(Rect2(9, -3, 10, 4), Color("3c6bd8"))
 	else:
@@ -223,8 +232,14 @@ func _draw_arm() -> void:
 		var body := Color("c0423a") if weapon == "canita" else Color("8f93a6")
 		draw_rect(Rect2(7, -4, length + 2, 5 if weapon != "canita" else 7), Color("16101e"))
 		draw_rect(Rect2(8, -3, length, 3 if weapon != "canita" else 5), body)
+		draw_rect(Rect2(9, -3, maxi(length - 2, 2), 1), Color("c9d0d4") if weapon != "canita" else Color("f08c60"))
+		draw_rect(Rect2(9, 1, 3, 4), Color("34313d"))
 		if weapon == "metralla":
-			draw_rect(Rect2(10, 0, 3, 4), Color("4b4d5c"))
+			draw_rect(Rect2(12, 0, 3, 4), Color("4b4d5c"))
+		elif weapon == "escopeta":
+			draw_rect(Rect2(12, -1, 6, 2), Color("77523a"))
+		elif weapon == "canita":
+			draw_rect(Rect2(14, -4, 2, 7), Color("f1bf50"))
 		if cooldown > float(WEAPONS[weapon].cooldown) - 0.05:
 			draw_circle(Vector2(11 + length, -1), 4.0, Color("ffe066"))
 			draw_circle(Vector2(11 + length, -1), 2.0, Color.WHITE)

@@ -97,7 +97,7 @@ func setup(new_session: Dictionary) -> void:
 			node.floating = true
 	for slot in session.players.size():
 		add_player(slot)
-	Sound.music("level")
+	Sound.music(_zone_music())
 	started = true
 	announce(_zone_name(), "¡A RECUPERAR LA TORTA!" if session.checkpoint == 0 else "DESDE EL CHECKPOINT")
 
@@ -312,6 +312,8 @@ func tick(delta: float) -> void:
 	_camera(delta)
 	_encounters(delta)
 	_checkpoints()
+	if boss == null and not finished and not over:
+		Sound.music(_zone_music())
 	if finished:
 		end_time -= delta
 		if end_time <= 0.0:
@@ -428,7 +430,7 @@ func _boss_removed() -> void:
 		Sound.music("")
 		Sound.play("clear")
 		return
-	Sound.music("level")
+	Sound.music(_zone_music())
 	_end_encounter()
 
 func _end_encounter() -> void:
@@ -462,3 +464,11 @@ func _zone_name() -> String:
 		if cam_x + VIEW * 0.5 >= z.x:
 			name = z.name
 	return name
+
+
+func _zone_music() -> String:
+	var track := "level"
+	for zone: Dictionary in Data.level.zones:
+		if cam_x + VIEW * 0.5 >= zone.x:
+			track = str(zone.get("music", "level"))
+	return track

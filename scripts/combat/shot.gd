@@ -79,9 +79,15 @@ func _draw() -> void:
 			draw_line(-dir * 6.0, dir * 5.0, Color("d8453c"), 4.0)
 			draw_line(-dir * 2.0, dir * 3.0, Color("ffb3a0"), 1.0)
 		"grenade":
-			draw_circle(Vector2.ZERO, 4.0, ink)
-			draw_circle(Vector2.ZERO, 3.0, Color("5fa35a"))
-			draw_rect(Rect2(-1, -6, 2, 3), Color("f2c14e") if int(age * 12.0) % 2 == 0 else ink)
+			draw_set_transform(Vector2.ZERO, age * 9.0)
+			draw_circle(Vector2.ZERO, 5.0, ink)
+			draw_circle(Vector2.ZERO, 4.0, Color("497b48"))
+			draw_rect(Rect2(-2, -3, 4, 1), Color("89b269"))
+			draw_rect(Rect2(-1, -3, 1, 6), Color("315836"))
+			draw_rect(Rect2(-3, 0, 6, 1), Color("315836"))
+			draw_rect(Rect2(-2, -7, 4, 3), ink)
+			draw_rect(Rect2(-1, -7, 2, 2), Color("e8cb76"))
+			draw_set_transform(Vector2.ZERO)
 		"enemy", "ticket":
 			# Rosa es el color reservado a las balas enemigas, también sobre cielo claro.
 			draw_circle(Vector2.ZERO, 4.5, ink)

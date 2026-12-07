@@ -3,10 +3,11 @@ extends Node3D
 ## La parte visual (geometría, luces, texturas) vive en room_scene.gd; acá van el menú y las animaciones.
 
 signal play_requested(source: String)
+signal records_requested
 
 const RoomScene := preload("res://scripts/room/room_scene.gd")
 const ScreenDraw := preload("res://scripts/room/screen_draw.gd")
-const ACTIONS := ["smoke", "beer", "pc", "music", "play"]
+const ACTIONS := ["smoke", "beer", "pc", "music", "records", "play"]
 const MAX_PER_ACTION := 12  # después de esto el cuarto se queja y no deja seguir
 
 var scene: Node3D
@@ -118,19 +119,32 @@ func leave() -> void:
 func labels() -> Array:
 	var out: Array = []
 	for id: String in ACTIONS:
-		if id == "music":
+		if id == "records":
+			out.append(Data.game.records.menu)
+		elif id == "music":
 			out.append("%s: %s" % [Data.game.pause.music, Data.game.pause.on if Sound.music_on else Data.game.pause.off])
 		else:
 			out.append(Data.fmt(str(Data.game.room.actions[id]).replace("{title}", Data.game.title)))
 	return out
 
+func clock_text() -> String:
+	var cycle: float = maxf(float(Data.game.room.day_cycle_seconds), 1.0)
+	var minutes := posmod(int(Data.game.room.clock_start_minutes) + int(time * 1440.0 / cycle), 1440)
+	return "%02d:%02d" % [minutes / 60, minutes % 60]
+
 func header() -> String:
-	return Data.fmt(Data.game.room.header)
+	return Data.fmt(str(Data.game.room.header).replace("{clock}", clock_text()))
 
 func update(delta: float) -> void:
 	time += delta
+	_screen.clock_text = clock_text()
 	_screen.tick(delta)
+	var cycle: float = maxf(float(Data.game.room.day_cycle_seconds), 1.0)
+	var minutes := fposmod(float(Data.game.room.clock_start_minutes) + time * 1440.0 / cycle, 1440.0)
+	var daylight := 0.5 + 0.5 * sin((minutes / 1440.0 - 0.25) * TAU)
+	scene.set_daylight(daylight)
 	scene.fan.rotation.y += delta * 5.0
+	scene.update_arms()
 	if not busy:
 		scene.camera.global_transform = scene.camera_home * Transform3D(
 			Basis(Vector3.RIGHT, sin(time * 0.5) * 0.006) * Basis(Vector3.UP, sin(time * 0.37) * 0.008),
@@ -150,6 +164,9 @@ func update(delta: float) -> void:
 			return
 
 func _do(id: String, source: String) -> void:
+	if id == "records":
+		records_requested.emit()
+		return
 	if id == "music":
 		Sound.set_music_on(not Sound.music_on)
 		Sound.play("blip")

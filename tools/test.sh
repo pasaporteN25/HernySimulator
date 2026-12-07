@@ -5,6 +5,16 @@ set -u
 cd "$(dirname "$0")/.."
 status=0
 timeout 300 godot --headless --path . --import >/dev/null 2>&1
+records_log=$(mktemp)
+timeout 60 godot --headless --path . --script res://tools/test_records.gd >"$records_log" 2>&1
+records_code=$?
+if [ "$records_code" -eq 0 ] && grep -q "RECORDS TEST OK" "$records_log" && ! grep -q "SCRIPT ERROR" "$records_log"; then
+	echo "== récords: OK"
+else
+	cat "$records_log"
+	status=1
+fi
+rm -f "$records_log"
 for scenario in "--bot=1" "--bot=2" "--bot=2 --afk"; do
 	log=$(mktemp)
 	# shellcheck disable=SC2086

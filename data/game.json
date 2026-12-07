@@ -70,8 +70,22 @@
     "hint": "ARRIBA / ABAJO Y DISPARO · START / ESC PARA SEGUIR"
   },
 
+  "records": {
+    "menu": "VER RÉCORDS",
+    "title": "TOP 5 RÉCORDS",
+    "empty": "TODAVÍA NO HAY RÉCORDS",
+    "back": "DISPARO PARA VOLVER",
+    "entry_title": "¡NUEVO RÉCORD!",
+    "entry_prompt": "J%d  PUNTOS %06d",
+    "entry_hint": "ARRIBA/ABAJO: LETRA  IZQ/DER: POSICIÓN",
+    "entry_save": "DISPARO: GUARDAR  GRANADA: OMITIR",
+    "entry_error": "NO SE PUDO GUARDAR. VOLVÉ A INTENTAR."
+  },
+
   "room": {
-    "header": "EL CUARTO DE {hero1} · 03:17",
+    "header": "EL CUARTO DE {hero1} · {clock}",
+    "clock_start_minutes": 197,
+    "day_cycle_seconds": 600,
     "intro": "SÁBADO A LA NOCHE. ¿QUÉ HACEMOS?",
     "actions": {
       "smoke": "FUMAR UN CIGARRILLO",

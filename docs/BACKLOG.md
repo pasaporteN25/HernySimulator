@@ -41,7 +41,8 @@ Si una tarea mezcla ambos, la lógica la hace Claude y deja ganchos claros (nomb
 - Outfits por foto en `tools/gen_art.py` (`hero_*`, `pako_*`, `jony_*`, `boss_jony`).
 - Baile de la victoria de HERNY: `assets/characters/hero1/dance.png` (12 cuadros 40×48) usado en el festejo (`CharSkin.dance`). Herramienta: `tools/video_to_dance.py`.
 - Menú de pausa en HERNANSLUG: seguir, música sí/no (se recuerda en `user://settings.cfg`) y **volver a HERNAN SIMULATOR** (el cuarto 3D). Textos en `data/game.json` → `pause`. Prueba: `godot --headless --path . --fixed-fps 60 -- --bot=1 --pausetest --max-time=150` debe imprimir `PAUSETEST OK`.
-- Guardar partida: **no hace falta por ahora**.
+- Guardar partida: **no hace falta por ahora**. El top 5 guarda puntajes locales al ganar o al terminar frente al jefe final.
+- El cuarto tiene ciclo de diez minutos con reloj sincronizado e iluminación gradual; se redondearon manos y mangas. Se detallaron armas, granada y lanzamiento, y el último tramo tiene música propia. Falta revisión visual y auditiva de Lucas en Windows.
 - El cuarto ofrece música sí/no y nuevas animaciones de fumar y beber; chori redibujado, bonus de Alemania y entrada del jefe final en moto. Falta revisión de Lucas y probar el ejecutable de Windows.
 - Avances visuales de A y D: cuarto con escritorio, parlantes, ventana y objetos más detallados; monitor con paisaje nocturno y reflejo sutil; 549 redibujado con puertas animadas, franjas, ventanillas y frente. Las teclas y luces del cuarto usan MultiMesh para reducir llamadas. El cuarto suma repisa, taza, cuaderno y aspas de ventilador orientadas sobre su eje; las franjas del 549 son más legibles y el festejo tiene luces, guirnaldas, torta detallada, sombras y movimiento adicional. El baile original sigue cortado a las rodillas. La entrega prevista es el ejecutable de Windows; falta probarlo y pulir según devolución de Lucas.
 

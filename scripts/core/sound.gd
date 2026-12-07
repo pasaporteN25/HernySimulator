@@ -1,7 +1,7 @@
 extends Node
 ## Efectos y música. El audio propio tiene prioridad sobre música libre y generada.
 
-const LOOPED := ["title", "level", "boss", "party", "room"]
+const LOOPED := ["title", "level", "level_final", "boss", "party", "room"]
 const VOICES := 12
 
 var _cache: Dictionary = {}

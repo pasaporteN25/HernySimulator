@@ -5,6 +5,7 @@ const World := preload("res://scripts/world/world.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const Bot := preload("res://scripts/debug/bot.gd")
 const Room := preload("res://scripts/room/room.gd")
+const Leaderboard := preload("res://scripts/core/leaderboard.gd")
 const CONTINUE_SECONDS := 20.0
 
 var state := ""
@@ -16,11 +17,20 @@ var options: Dictionary = {}
 var bot: RefCounted
 var room: Node3D  # menú en 3D; los bots y --noroom arrancan en el título
 var total_time := 0.0
+var leaderboard := Leaderboard.new()
+var record_pending: Array[int] = []
+var record_letters: Array[int] = []
+var record_cursor := 0
+var record_return := ""
+var record_error := false
+var records_from := "room"
+var final_boss_loss := false
 var pause_sel := 0  # opción elegida en el menú de pausa
 const PAUSE_ITEMS := 3  # seguir · música · volver al cuarto
 
 func _ready() -> void:
 	options = _read_options()
+	leaderboard.load_scores()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	overlay = Overlay.new()
@@ -30,6 +40,7 @@ func _ready() -> void:
 		room = Room.new()
 		add_child(room)
 		room.play_requested.connect(_on_room_play)
+		room.records_requested.connect(_show_records)
 	reset()
 	if options.has("bot"):
 		bot = Bot.new()
@@ -88,6 +99,7 @@ func start_world() -> void:
 
 func _on_game_over() -> void:
 	var boss: Variant = world.boss
+	final_boss_loss = boss != null and boss.key == "asador"
 	_log("GAME OVER (checkpoint %d%s)" % [session.checkpoint,
 		"" if boss == null else ", jefe %s con %d/%d" % [boss.key, boss.hp, boss.max_hp]])
 	go("gameover")
@@ -178,11 +190,90 @@ func _physics_process(delta: float) -> void:
 				session.continues += 1
 				start_world()
 			elif state_time > CONTINUE_SECONDS:
-				reset("lose")
+				if final_boss_loss:
+					_begin_records("lose")
+				else:
+					reset("lose")
 		"victory":
 			if state_time > 10.0 and _joined_confirm():
-				reset("win")
+				_begin_records("win")
+		"records":
+			if state_time > 0.3:
+				for source: String in Controls.sources():
+					if Controls.confirm_pressed(source):
+						go(records_from)
+						return
+		"record_entry":
+			if state_time > 0.3:
+				_record_input()
 	overlay.queue_redraw()
+
+func _show_records() -> void:
+	records_from = state
+	go("records")
+	Sound.play("select")
+
+
+# Al terminar la partida cada jugador que alcance el top ingresa su propio nombre.
+func _begin_records(result: String) -> void:
+	if bot != null:
+		reset(result)
+		return
+	record_pending.clear()
+	for i in session.players.size():
+		if leaderboard.qualifies(int(session.players[i].score)):
+			record_pending.append(i)
+	record_return = result
+	_next_record()
+
+
+func _next_record() -> void:
+	while not record_pending.is_empty() and not leaderboard.qualifies(int(session.players[record_pending[0]].score)):
+		record_pending.pop_front()
+	if record_pending.is_empty():
+		reset(record_return)
+		return
+	record_letters.clear()
+	for i in 10:
+		record_letters.append(-1)
+	record_cursor = 0
+	record_error = false
+	go("record_entry")
+
+
+func record_name() -> String:
+	var name := ""
+	for letter: int in record_letters:
+		if letter >= 0:
+			name += Leaderboard.ALPHABET[letter]
+	return name
+
+
+func _record_input() -> void:
+	var source: String = session.players[record_pending[0]].source
+	if Controls.pressed(source, "left"):
+		record_cursor = maxi(record_cursor - 1, 0)
+	elif Controls.pressed(source, "right"):
+		record_cursor = mini(record_cursor + 1, 9)
+	elif Controls.pressed(source, "up"):
+		record_letters[record_cursor] = posmod(record_letters[record_cursor] + 2, Leaderboard.ALPHABET.length() + 1) - 1
+	elif Controls.pressed(source, "down"):
+		record_letters[record_cursor] = posmod(record_letters[record_cursor], Leaderboard.ALPHABET.length() + 1) - 1
+	elif Controls.pressed(source, "grenade"):
+		record_pending.pop_front()
+		_next_record()
+		return
+	elif Controls.confirm_pressed(source) and not record_name().is_empty():
+		if leaderboard.add_score(record_name(), int(session.players[record_pending[0]].score)):
+			record_pending.pop_front()
+			_next_record()
+		else:
+			record_error = true
+		return
+	else:
+		return
+	Sound.play("blip")
+
 
 ## Prueba automática del menú de pausa (--bot=1 --pausetest): baja a MÚSICA, la apaga, baja a
 ## VOLVER, y comprueba que termina en el título (sin cuarto 3D en los bots) y con la música apagada.
