@@ -66,19 +66,27 @@ func _draw() -> void:
 	match kind:
 		"pistol", "hmg", "pellet":
 			var tail := 7.0 if kind != "pellet" else 3.0
-			draw_line(-dir * tail, dir, Color("ff9a3c"), 3.0)
+			# Un borde oscuro separa el disparo de fondos claros y del fuego enemigo.
+			draw_line(-dir * tail, dir * 2.0, ink, 5.0)
+			draw_line(-dir * (tail - 1.0), dir, Color("ff9a3c"), 3.0)
 			draw_line(-dir * tail * 0.5, dir, Color("fff6b0"), 1.0)
 		"rocket":
-			draw_line(-dir * 16.0, -dir * 7.0, Color("ffb13c"), 4.0)
+			var flame_length := 16.0 if int(age * 16.0) % 2 == 0 else 13.0
+			draw_line(-dir * flame_length, -dir * 6.0, ink, 6.0)
+			draw_line(-dir * (flame_length - 1.0), -dir * 6.0, Color("ff9a3c"), 4.0)
+			draw_line(-dir * 12.0, -dir * 6.0, Color("fff6b0"), 1.0)
 			draw_line(-dir * 7.0, dir * 6.0, ink, 6.0)
 			draw_line(-dir * 6.0, dir * 5.0, Color("d8453c"), 4.0)
+			draw_line(-dir * 2.0, dir * 3.0, Color("ffb3a0"), 1.0)
 		"grenade":
 			draw_circle(Vector2.ZERO, 4.0, ink)
 			draw_circle(Vector2.ZERO, 3.0, Color("5fa35a"))
 			draw_rect(Rect2(-1, -6, 2, 3), Color("f2c14e") if int(age * 12.0) % 2 == 0 else ink)
 		"enemy", "ticket":
+			# Rosa es el color reservado a las balas enemigas, también sobre cielo claro.
+			draw_circle(Vector2.ZERO, 4.5, ink)
 			draw_circle(Vector2.ZERO, 3.5, Color("ff3b6b"))
-			draw_circle(Vector2.ZERO, 1.8, Color.WHITE if int(age * 14.0) % 2 == 0 else Color("ffd0e0"))
+			draw_circle(Vector2(-1, -1), 1.5, Color.WHITE if int(age * 14.0) % 2 == 0 else Color("ffd0e0"))
 		"brick":
 			draw_set_transform(Vector2.ZERO, age * 9.0)
 			draw_rect(Rect2(-5, -4, 10, 8), ink)
@@ -93,6 +101,7 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, 3.0, ink)
 			draw_circle(Vector2.ZERO, 2.0, Color("f4f4e0"))
 		"brasa":
+			draw_circle(Vector2.ZERO, 6.0, ink)
 			draw_circle(Vector2.ZERO, 5.0, Color("d8453c"))
 			draw_circle(Vector2(0, -1), 3.0, Color("ffb13c") if int(age * 12.0) % 2 == 0 else Color("ffe066"))
 		"spatula":

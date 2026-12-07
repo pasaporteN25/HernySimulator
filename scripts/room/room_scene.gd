@@ -183,6 +183,12 @@ func build() -> void:
 		_cylinder(self, "SpeakerTweeter", Vector3(x, 1.055, -0.699), 0.018, 0.012, metal).rotation.x = PI / 2.0
 	_box(self, "MousePad", Vector3(0.44, 0.815, -0.34), Vector3(0.24, 0.008, 0.23), blue)
 	_box(self, "Mouse", Vector3(0.44, 0.84, -0.34), Vector3(0.10, 0.045, 0.15), dark)
+	_box(self, "MouseWheel", Vector3(0.44, 0.865, -0.375), Vector3(0.012, 0.008, 0.035), metal)
+	# Un cuaderno, con hojas y elástico de color, suma una silueta reconocible
+	# en el primer plano sin acercarse al recorrido animado de la cerveza.
+	_box(self, "NotebookCover", Vector3(0.86, 0.817, -0.13), Vector3(0.24, 0.025, 0.17), blue).rotation.y = -0.14
+	_box(self, "NotebookPages", Vector3(0.86, 0.832, -0.13), Vector3(0.22, 0.009, 0.15), cream).rotation.y = -0.14
+	_box(self, "NotebookBand", Vector3(0.82, 0.838, -0.13), Vector3(0.012, 0.004, 0.15), red).rotation.y = -0.14
 	_box(self, "HeadphoneBand", Vector3(-0.72, 0.85, -0.50), Vector3(0.25, 0.025, 0.04), black)
 	for x in [-0.84, -0.60]:
 		_box(self, "HeadphoneCup", Vector3(x, 0.85, -0.45), Vector3(0.07, 0.06, 0.12), dark)
@@ -254,22 +260,27 @@ func build() -> void:
 	_box(self, "Clothes", Vector3(-0.90, 0.035, 0.75), Vector3(0.5, 0.06, 0.35), red).rotation.y = 0.35
 	_box(self, "PizzaBox", Vector3(0.65, 0.06, 0.45), Vector3(0.40, 0.09, 0.40), _material(Color("b98d5b"))).rotation.y = 0.2
 	_cylinder(self, "EmptyBottle", Vector3(-0.52, 0.12, 0.70), 0.045, 0.24, _material(Color("55735a"))).rotation.z = 1.4
-	# El nodo del ventilador contiene solo el rotor para permitir girarlo.
+	# El soporte inclina el rotor para que mire hacia el cuarto. Sus aspas están
+	# en el plano XZ: room.gd anima fan.rotation.y y así giran sobre su eje.
 	_cylinder(self, "FanBase", Vector3(-1.18, 0.04, 0.92), 0.18, 0.07, dark)
 	_cylinder(self, "FanPole", Vector3(-1.18, 0.53, 0.92), 0.025, 0.95, metal)
+	var fan_mount := Node3D.new()
+	fan_mount.name = "FanMount"
+	fan_mount.position = Vector3(-1.18, 1.04, 0.92)
+	fan_mount.rotation.x = PI / 2.0
+	add_child(fan_mount)
 	fan = Node3D.new()
 	fan.name = "Fan"
-	fan.position = Vector3(-1.18, 1.04, 0.92)
-	add_child(fan)
-	_cylinder(fan, "FanHub", Vector3.ZERO, 0.075, 0.09, metal).rotation.x = PI / 2.0
+	fan_mount.add_child(fan)
+	_cylinder(fan, "FanHub", Vector3.ZERO, 0.075, 0.09, metal)
 	for i in range(3):
-		var blade := _box(fan, "FanBlade", Vector3.ZERO, Vector3(0.10, 0.32, 0.025), metal)
-		blade.rotation.z = i * TAU / 3.0
-		blade.position = Vector3(-sin(blade.rotation.z), cos(blade.rotation.z), 0) * 0.17
+		var angle := float(i) * TAU / 3.0
+		var blade := _box(fan, "FanBlade", Vector3(sin(angle), 0, cos(angle)) * 0.17, Vector3(0.10, 0.025, 0.32), metal)
+		blade.rotation.y = angle
 	# La rejilla queda fija; el rotor conserva su nodo y animación existentes.
 	var guard := Node3D.new()
 	guard.name = "FanGuard"
-	guard.position = fan.position + Vector3(0, 0, 0.055)
+	guard.position = fan_mount.position + Vector3(0, 0, 0.055)
 	add_child(guard)
 	for i in range(8):
 		var angle := float(i) * TAU / 8.0

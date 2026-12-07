@@ -209,11 +209,19 @@ func _pc() -> void:
 	_tween.tween_property(scene.camera, "global_transform", lean, 0.9).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(_screen.set_mode.bind("browser"))
 	var steps: int = Data.game.room.lines.pc_steps.size()
-	for i in steps + 1:
+	var popup_count: int = Data.game.room.lines.pc_popups.size()
+	# Primero parece una carga normal; después los anuncios invaden la pantalla.
+	for i in range(steps + 1):
 		_tween.tween_callback(func() -> void:
 			_screen.step = i
 			Sound.play("key"))
-		_tween.tween_interval(1.3)
+		_tween.tween_interval(1.0)
+	for i in range(popup_count):
+		_tween.tween_callback(func() -> void:
+			_screen.step = steps + i + 1
+			Sound.play("blip", 0.55))
+		_tween.tween_interval(0.22)
+	_tween.tween_interval(1.5)
 	_tween.tween_callback(_screen.set_mode.bind("desktop"))
 	_tween.tween_property(scene.camera, "global_transform", scene.camera_home, 0.9).set_trans(Tween.TRANS_SINE)
 

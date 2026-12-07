@@ -192,6 +192,16 @@ func _victory() -> void:
 	_shade(0.5)
 	draw_rect(Rect2(0, 168, 384, 48), Color("5a3d4e"))
 	draw_rect(Rect2(0, 168, 384, 3), Color("8a6444"))
+	# Guirnaldas pixeladas en los extremos, lejos del título y las estadísticas.
+	for side in [0, 1]:
+		var start_x := 5 if side == 0 else 335
+		draw_line(Vector2(start_x, 100), Vector2(start_x + 44, 108), Color("211a33"), 1.0)
+		for bulb in 5:
+			var bx: int = start_x + bulb * 11
+			var by: int = 101 + bulb * 2
+			var glow := 0.65 if int(clock * 2.0 + bulb + side) % 2 == 0 else 1.0
+			var bulb_color: Color = [RED, YELLOW, SKY, Color("9af07a"), RED][bulb]
+			draw_rect(Rect2(bx, by, 3, 3), bulb_color * Color(glow, glow, glow))
 	# Luces suaves detrás de los personajes, con bandas de píxeles sobre el piso.
 	draw_colored_polygon(PackedVector2Array([Vector2(48, 0), Vector2(81, 0), Vector2(153, 168), Vector2(80, 168)]), Color(1.0, 0.79, 0.49, 0.08))
 	draw_colored_polygon(PackedVector2Array([Vector2(299, 0), Vector2(330, 0), Vector2(307, 168), Vector2(230, 168)]), Color(0.49, 0.70, 1.0, 0.07))
@@ -204,6 +214,8 @@ func _victory() -> void:
 		var hop := roundf(maxf(sin(clock * 6.0 + i * 1.7), 0.0) * 5.0)
 		draw_rect(Rect2(x - 10, 159, 20, 2), Color(0.06, 0.04, 0.09, 0.4))
 		CharSkin.draw(self, Data.game, guests[i], "idle", clock + i, 1 if x < 192 else -1, Vector2(x, 160 - hop))
+	# Mesa baja y sombra ubican la torta sobre el piso.
+	draw_rect(Rect2(153, 195, 78, 4), Color(0.06, 0.04, 0.09, 0.45))
 	_cake(Vector2(192, 196))
 	# La sombra fija da apoyo al recorte incluso cuando cambia de postura.
 	draw_rect(Rect2(102, 203, 36, 3), Color(0.06, 0.04, 0.09, 0.45))
@@ -244,13 +256,21 @@ func _party_confetti(clock: float) -> void:
 		draw_rect(Rect2(roundf(x), roundf(fall), 2, 2 + i % 2), colors[i % colors.size()])
 
 func _cake(at: Vector2) -> void:
-	draw_rect(Rect2(at + Vector2(-34, -2), Vector2(68, 5)), Color("d9d2c6"))
+	# Plato con borde oscuro, reflejo y apoyo de metal.
+	draw_rect(Rect2(at + Vector2(-35, -3), Vector2(70, 7)), INK)
+	draw_rect(Rect2(at + Vector2(-34, -2), Vector2(68, 5)), Color("b7aeb0"))
+	draw_rect(Rect2(at + Vector2(-32, -2), Vector2(64, 2)), Color("f4ead2"))
 	for tier in [[28.0, -20.0, Color("e8a0b0")], [18.0, -34.0, Color("f4ead2")]]:
 		draw_rect(Rect2(at + Vector2(-tier[0] - 1, tier[1] - 1), Vector2(tier[0] * 2 + 2, 20)), INK)
 		draw_rect(Rect2(at + Vector2(-tier[0], tier[1]), Vector2(tier[0] * 2, 18)), tier[2])
+		# Sombra lateral y detalle de relleno en cada piso.
+		draw_rect(Rect2(at + Vector2(tier[0] - 3, tier[1] + 3), Vector2(3, 14)), Color(0.28, 0.12, 0.2, 0.22))
+		draw_rect(Rect2(at + Vector2(-tier[0], tier[1] + 12), Vector2(tier[0] * 2, 2)), Color(0.55, 0.24, 0.27, 0.35))
 		for i in int(tier[0] / 4.0):
 			draw_rect(Rect2(at + Vector2(-tier[0] + i * 8, tier[1]), Vector2(5, 4 + i % 3 * 2)), Color("8a4a32"))
 	for i in 5:
 		var x := -12.0 + i * 6.0
 		draw_rect(Rect2(at + Vector2(x, -42), Vector2(2, 8)), SKY)
-		draw_rect(Rect2(at + Vector2(x, -46 - int(main.total_time * 9.0 + i) % 2), Vector2(2, 4)), YELLOW)
+		var flicker := int(main.total_time * 9.0 + i) % 2
+		draw_rect(Rect2(at + Vector2(x - 1, -44 - flicker), Vector2(4, 3)), Color("ff9a55"))
+		draw_rect(Rect2(at + Vector2(x, -46 - flicker), Vector2(2, 4)), YELLOW)

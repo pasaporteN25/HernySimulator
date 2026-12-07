@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-# Exporta la versión web (zip para itch.io) y el .exe de Windows en build/.
+# Exporta un ejecutable autocontenido para Windows sin borrar builds anteriores.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-rm -rf build/web build/windows build/*.zip
-mkdir -p build/web build/windows
+mkdir -p build
+output_dir=$(mktemp -d "$(pwd)/build/windows.XXXXXX")
 godot --headless --path . --import >/dev/null 2>&1
-godot --headless --path . --export-release Web build/web/index.html
-godot --headless --path . --export-release Windows build/windows/HernanSlug.exe
-(cd build/web && python3 -m zipfile -c ../hernanslug-web.zip ./*)
-(cd build/windows && python3 -m zipfile -c ../hernanslug-windows.zip ./*)
-ls -lh build/*.zip
+godot --headless --path . --export-release Windows "$output_dir/HernanSlug.exe"
+printf '\nEjecutable listo: %s\n' "$output_dir/HernanSlug.exe"

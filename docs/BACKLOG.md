@@ -42,22 +42,20 @@ Si una tarea mezcla ambos, la lógica la hace Claude y deja ganchos claros (nomb
 - Baile de la victoria de HERNY: `assets/characters/hero1/dance.png` (12 cuadros 40×48) usado en el festejo (`CharSkin.dance`). Herramienta: `tools/video_to_dance.py`.
 - Menú de pausa en HERNANSLUG: seguir, música sí/no (se recuerda en `user://settings.cfg`) y **volver a HERNAN SIMULATOR** (el cuarto 3D). Textos en `data/game.json` → `pause`. Prueba: `godot --headless --path . --fixed-fps 60 -- --bot=1 --pausetest --max-time=150` debe imprimir `PAUSETEST OK`.
 - Guardar partida: **no hace falta por ahora**.
-- Avances visuales de A y D: cuarto con escritorio, parlantes, ventana y objetos más detallados; monitor con paisaje nocturno y reflejo sutil; 549 redibujado con puertas animadas, franjas, ventanillas y frente. Las teclas y luces del cuarto usan MultiMesh para reducir llamadas. El cuarto suma repisa y taza; las franjas del 549 son más legibles y el festejo tiene luces, sombras y movimiento adicional. El baile original sigue cortado a las rodillas. Todavía falta probar rendimiento en web y pulir según devolución de Lucas.
+- Avances visuales de A y D: cuarto con escritorio, parlantes, ventana y objetos más detallados; monitor con paisaje nocturno y reflejo sutil; 549 redibujado con puertas animadas, franjas, ventanillas y frente. Las teclas y luces del cuarto usan MultiMesh para reducir llamadas. El cuarto suma repisa, taza, cuaderno y aspas de ventilador orientadas sobre su eje; las franjas del 549 son más legibles y el festejo tiene luces, guirnaldas, torta detallada, sombras y movimiento adicional. El baile original sigue cortado a las rodillas. La entrega prevista es el ejecutable de Windows; falta probarlo y pulir según devolución de Lucas.
 
 ## Backlog
 
 ### A. Pulir el cuarto 3D (Codex) — prioridad alta
-El cuarto de HERNY (menú en primera persona) puede verse mucho mejor: modelos más detallados, iluminación, materiales, la PC, la cerveza, el cigarrillo, la ventana, ambiente nocturno. Ver `docs/PIXEL_3D.md` por la investigación de estilo. Mantener el rendimiento en web (GL Compatibility) y el estilo pixelado.
+El cuarto de HERNY (menú en primera persona) puede verse mucho mejor: modelos más detallados, iluminación, materiales, la PC, la cerveza, el cigarrillo, la ventana, ambiente nocturno. Ver `docs/PIXEL_3D.md` por la investigación de estilo. Mantener GL Compatibility y el estilo pixelado; la entrega web queda para más adelante.
 
-### B. Cámara con mouse e interacción por clic (Claude lógica + Codex visual)
-- Mover la cámara con el mouse (giro limitado en yaw/pitch alrededor de `scene.camera_home`) sin romper teclado ni joystick.
-- Clic sobre la **cerveza**, el **cigarrillo** y la **PC** ejecuta las mismas acciones que el menú (`room.gd` → `_do("beer" | "smoke" | "pc", source)`), con resaltado al pasar el mouse y cursor adecuado.
-- Lógica (Claude): picking (rayos contra colisionadores simples) y entrada en `scripts/room/room.gd`.
-- Visual (Codex): resaltado/contorno al pasar el mouse, cursor, y que los objetos sean claramente clickeables.
-- Los objetos necesitan nodos con nombre estable y un área de colisión; acordar nombres en `room_scene.gd`.
+### B. Cámara con mouse e interacción por clic — descartado para esta entrega
 
-### C. Opciones de solo diálogo en el cuarto (Claude)
-Objetos que solo dicen una frase (no cuentan en los contadores ni tienen límite). Ejemplo: la **ventana** → "ES UNA LINDA NOCHE AFUERA. PERO ESTOY MEJOR ACÁ." Otras ideas: la heladera, el póster, el ventilador, el celular. Textos en `data/game.json` → `room` (nueva clave, p. ej. `look`). Deben poder elegirse desde la lista y, cuando exista B, con clic.
+Lucas aprobó el menú actual con teclado y joystick. No hace falta agregar mouse ni clics.
+
+### C. Opciones de solo diálogo en el cuarto — opcional
+
+Solo agregar frases o detalles si aportan un chiste personal; no son necesarios para cerrar el regalo.
 
 ### D. El bondi: línea 549 de Lomas de Zamora (hecho en versión simple; Codex puede pulirlo)
 El primer jefe es el colectivo (`boss_bus`, "EL 549 DE {boss_bus}"; dibujo en `scripts/actors/boss_bus.gd`).
@@ -75,6 +73,14 @@ Algunos personajes se pueden reemplazar por nuevos amigos. **Por ahora se dejan 
 
 ### G. Baile de la victoria (Codex, opcional)
 El baile sale del video de HERNY (cortado a la altura de las rodillas y con la cara chica). Se puede limpiar a mano cuadro por cuadro o rehacer el cuerpo completo para que baile entero.
+
+## Cierre del regalo
+
+- Entregar un ejecutable de Windows; web queda fuera de esta entrega.
+- Lucas hará una partida completa. Revisar duración, dificultad, claridad y cualquier traba según su devolución.
+- Probar el ejecutable exportado en Windows, incluidos sonido y controles elegidos para la entrega.
+- Revisar nombres y chistes en `docs/CONTENT_REVIEW.md`; cerrar las decisiones personales con Lucas.
+- Conservar el know-how en la documentación existente, sin ampliar el alcance a un juego profesional.
 
 ## Para el agente que continúa
 
