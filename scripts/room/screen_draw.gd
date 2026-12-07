@@ -40,7 +40,12 @@ func _desktop() -> void:
 	draw_circle(Vector2(203, 26), 11, BLUE)
 	for star in [Vector2(96, 16), Vector2(145, 32), Vector2(226, 12), Vector2(117, 47), Vector2(233, 53)]:
 		draw_rect(Rect2(star, Vector2(2, 2)), Color("869dba"))
-	# Una sola silueta de ciudad con ventanas discretas, detrás de los íconos.
+	# Dos planos de edificios mantienen profundidad sin perder contraste en los íconos.
+	for i in 7:
+		var x := 53 + i * 32
+		var h := 24 + (i * 19 % 29)
+		draw_rect(Rect2(x, 132 - h, 29, h), Color("1a315b"))
+		draw_rect(Rect2(x + 8, 129 - h, 11, 3), Color("1a315b"))
 	for i in 10:
 		var x := 68 + i * 20
 		var h := 15 + (i * 13 % 28)
@@ -51,6 +56,9 @@ func _desktop() -> void:
 	_icon(Vector2(14, 12), "NAVEGADOR", Color("e8b84a"))
 	_icon(Vector2(14, 48), Data.game.title.left(11), Color("d8453c"))
 	_icon(Vector2(14, 84), "MP3 VIEJOS", Color("7ac6f0"))
+	# Puntero pixelado, en una zona vacía que no tapa el reflejo ni los rótulos.
+	draw_colored_polygon(PackedVector2Array([Vector2(111, 64), Vector2(111, 78), Vector2(115, 74), Vector2(118, 80), Vector2(120, 79), Vector2(117, 73), Vector2(123, 73)]), Color("101320"))
+	draw_colored_polygon(PackedVector2Array([Vector2(112, 66), Vector2(112, 75), Vector2(115, 72), Vector2(120, 72)]), Color("eee9d9"))
 	draw_rect(Rect2(0, 132, 256, 12), Color("0e1a38"))
 	draw_rect(Rect2(0, 132, 256, 1), Color("6c83a6"))
 	draw_rect(Rect2(2, 134, 37, 8), Color("314e7e"))
@@ -69,13 +77,16 @@ func _icon(at: Vector2, label: String, color: Color) -> void:
 func _browser() -> void:
 	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("e9e6df"))
 	draw_rect(Rect2(0, 0, 256, 14), Color("2b2438"))
-	Txt.draw(self, "PESTAÑA DE INCÓGNITO", Vector2(6, 3), Color.WHITE)
+	Txt.draw(self, str(Data.game.room.lines.pc_browser_title), Vector2(6, 3), Color.WHITE)
 	draw_rect(Rect2(0, 14, 256, 20), Color("c8c5c0"))
 	for x in [219, 229, 239]:
 		draw_rect(Rect2(x, 4, 7, 6), Color("746c7c"))
 	draw_rect(Rect2(4, 18, 248, 12), Color.WHITE)
 	draw_rect(Rect2(4, 18, 248, 12), Color("16101e"), false)
-	Txt.draw(self, "WWW.SOLO-POR-TRABAJO.COM.AR", Vector2(8, 21), Color("16101e"), 1, 0, false)
+	Txt.draw(self, str(Data.game.room.lines.pc_browser_url), Vector2(8, 21), Color("16101e"), 1, 0, false)
+	# Barra lateral y controles decorativos del navegador, lejos de las frases.
+	draw_rect(Rect2(249, 36, 4, 80), Color("d0cdc7"))
+	draw_rect(Rect2(249, 39, 4, 25), Color("918b8e"))
 	draw_rect(Rect2(10, 36, 236, 1), Color("c6c1b8"))
 	draw_rect(Rect2(10, 112, 236, 1), Color("c6c1b8"))
 	var lines: Array = Data.game.room.lines.pc_steps
@@ -87,6 +98,26 @@ func _browser() -> void:
 		var bar := fposmod(mode_time * 80.0, 160.0)
 		draw_rect(Rect2(48, 124, 160, 6), Color("bdb8ac"))
 		draw_rect(Rect2(48, 124, bar, 6), Color("3c6bd8"))
+	# La página empieza a cargar y se llena de anuncios cada vez más rápido.
+	var popups: Array = Data.game.room.lines.pc_popups
+	var count := clampi(step - lines.size(), 0, popups.size())
+	var positions := [Vector2(5, 38), Vector2(145, 46), Vector2(15, 84), Vector2(135, 95), Vector2(68, 42), Vector2(100, 73), Vector2(10, 55), Vector2(80, 94)]
+	for i in count:
+		_popup(positions[i % positions.size()], str(popups[i]))
+
+
+func _popup(at: Vector2, text: String) -> void:
+	var size := Vector2(108, 39)
+	draw_rect(Rect2(at + Vector2(2, 2), size), Color(0.04, 0.03, 0.07, 0.7))
+	draw_rect(Rect2(at, size), Color("16101e"))
+	draw_rect(Rect2(at + Vector2(1, 1), size - Vector2(2, 2)), Color("f2e6d7"))
+	draw_rect(Rect2(at + Vector2(1, 1), Vector2(106, 10)), Color("953343"))
+	Txt.draw(self, str(Data.game.room.lines.pc_popup_title), at + Vector2(4, 1), Color.WHITE, 1, 0, false)
+	draw_rect(Rect2(at + Vector2(96, 2), Vector2(9, 8)), Color("e6c4bd"))
+	Txt.draw(self, "X", at + Vector2(98, 1), Color("401923"), 1, 0, false)
+	Txt.draw(self, text, at + Vector2(54, 12), Color("291b2a"), 1, 1, false)
+	draw_rect(Rect2(at + Vector2(17, 25), Vector2(74, 11)), Color("16101e"))
+	Txt.draw(self, str(Data.game.room.lines.pc_popup_censored), at + Vector2(54, 25), Color.WHITE, 1, 1, false)
 
 func _game() -> void:
 	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("16101e"))
@@ -107,7 +138,10 @@ func _glass() -> void:
 	# El reflejo solo aparece en el escritorio para no tapar los diálogos.
 	var face := CharSkin.head("hero1")
 	if face != null and mode == "desktop":
-		draw_texture_rect(face, Rect2(202, 75, 44, 44), false, Color(0.78, 0.86, 1.0, 0.14))
+		# Conservar las proporciones de cada cabeza personalizada.
+		var face_size := face.get_size()
+		var reflection_size := face_size * (44.0 / maxf(face_size.x, face_size.y))
+		draw_texture_rect(face, Rect2(Vector2(224, 97) - reflection_size / 2.0, reflection_size), false, Color(0.78, 0.86, 1.0, 0.14))
 	for y in range(0, 132, 4):
 		draw_rect(Rect2(0, y, 256, 1), Color(0.0, 0.0, 0.04, 0.045))
 	draw_rect(Rect2(2, 2, 1, 127), Color(0.65, 0.8, 1.0, 0.08))

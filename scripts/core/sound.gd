@@ -1,5 +1,5 @@
 extends Node
-## Efectos y música. Archivos en assets/gen/audio (o assets/audio para reemplazarlos).
+## Efectos y música. El audio propio tiene prioridad sobre música libre y generada.
 
 const LOOPED := ["title", "level", "boss", "party", "room"]
 const VOICES := 12
@@ -29,10 +29,12 @@ func _ready() -> void:
 func _stream(sound: String) -> AudioStream:
 	if not _cache.has(sound):
 		var stream: AudioStream = null
-		for dir in ["res://assets/audio/", "res://assets/gen/audio/"]:
+		for dir in ["res://assets/audio/", "res://assets/music/", "res://assets/gen/audio/"]:
 			for ext in [".ogg", ".wav"]:
 				if stream == null and ResourceLoader.exists(dir + sound + ext):
 					stream = load(dir + sound + ext)
+		if stream is AudioStreamOggVorbis and sound in LOOPED:
+			stream.loop = true
 		if stream is AudioStreamWAV and sound in LOOPED:
 			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			stream.loop_end = int(stream.get_length() * stream.mix_rate)
