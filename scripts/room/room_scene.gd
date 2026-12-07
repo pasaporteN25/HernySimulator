@@ -303,6 +303,15 @@ func build() -> void:
 	_cylinder(beer, "CanRim", Vector3(0, 0.012, 0), 0.046, 0.012, metal)
 	_cylinder(beer, "CanTop", Vector3(0, 0.181, 0), 0.042, 0.008, metal)
 	_box(beer, "CanTab", Vector3(0, 0.187, 0), Vector3(0.018, 0.004, 0.032), dark)
+	var skin := _material(Color("c88e70"))
+	var sleeve := _material(Color("476a8c"))
+	var beer_hand := Node3D.new()
+	beer_hand.name = "Hand"
+	beer.add_child(beer_hand)
+	_box(beer_hand, "Palm", Vector3(0.045, 0.08, 0.035), Vector3(0.08, 0.10, 0.08), skin)
+	_box(beer_hand, "Wrist", Vector3(0.09, 0.025, 0.08), Vector3(0.085, 0.08, 0.14), sleeve)
+	_box(beer_hand, "Thumb", Vector3(-0.02, 0.105, 0.05), Vector3(0.04, 0.025, 0.035), skin)
+	beer_hand.visible = false
 	beer_rest = beer.transform
 	cigarette = Node3D.new()
 	cigarette.name = "Cigarette"
@@ -316,6 +325,13 @@ func build() -> void:
 	smoke_origin.name = "SmokeOrigin"
 	smoke_origin.position = Vector3(0, 0.076, 0)
 	cigarette.add_child(smoke_origin)
+	var cig_hand := Node3D.new()
+	cig_hand.name = "Hand"
+	cigarette.add_child(cig_hand)
+	_box(cig_hand, "Palm", Vector3(0.035, -0.03, 0.01), Vector3(0.07, 0.075, 0.06), skin)
+	_box(cig_hand, "Fingers", Vector3(0.01, 0.005, 0), Vector3(0.025, 0.065, 0.025), skin)
+	_box(cig_hand, "Sleeve", Vector3(0.06, -0.055, 0.02), Vector3(0.055, 0.055, 0.06), sleeve)
+	cig_hand.visible = false
 	cig_rest = cigarette.transform
 	camera = Camera3D.new()
 	camera.name = "Camera"
@@ -327,5 +343,5 @@ func build() -> void:
 	camera_home = camera.global_transform
 	var zoom := Transform3D(Basis.IDENTITY, Vector3(0, 1.23, -0.31))
 	camera_zoom = global_transform * zoom
-	beer_drink = camera.transform * Transform3D(Basis.from_euler(Vector3(0, 0, -0.45)), Vector3(0.24, -0.24, -0.53))
-	cig_smoke = camera.transform * Transform3D(Basis.from_euler(Vector3(0, 0, -0.8)), Vector3(-0.24, -0.19, -0.48))
+	beer_drink = camera.transform * Transform3D(Basis.IDENTITY, Vector3(0.13, -0.24, -0.42))
+	cig_smoke = camera.transform * Transform3D(Basis.from_euler(Vector3(-0.65, 0, -0.75)), Vector3(-0.15, -0.13, -0.45))

@@ -6,7 +6,7 @@ signal play_requested(source: String)
 
 const RoomScene := preload("res://scripts/room/room_scene.gd")
 const ScreenDraw := preload("res://scripts/room/screen_draw.gd")
-const ACTIONS := ["smoke", "beer", "pc", "play"]
+const ACTIONS := ["smoke", "beer", "pc", "music", "play"]
 const MAX_PER_ACTION := 12  # después de esto el cuarto se queja y no deja seguir
 
 var scene: Node3D
@@ -42,9 +42,9 @@ func _ready() -> void:
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		scene.screen.material_override = material
 	material.albedo_texture = _viewport.get_texture()
-	_puff = _make_smoke(14, 3.0, 0.1)
+	_puff = _make_smoke(14, 3.0, 0.06)
 	scene.smoke_origin.add_child(_puff)
-	_exhale = _make_smoke(22, 2.2, 0.22)
+	_exhale = _make_smoke(16, 2.2, 0.07)
 	_exhale.direction = Vector3(0, 0.15, -1)
 	_exhale.initial_velocity_min = 0.25
 	_exhale.initial_velocity_max = 0.45
@@ -60,7 +60,7 @@ func _make_smoke(amount: int, life: float, size: float) -> CPUParticles3D:
 	fog.width = 32
 	fog.height = 32
 	var soft := Gradient.new()
-	soft.set_color(0, Color(0.78, 0.78, 0.84, 0.55))
+	soft.set_color(0, Color(0.78, 0.78, 0.84, 0.30))
 	soft.set_color(1, Color(0.78, 0.78, 0.84, 0.0))
 	fog.gradient = soft
 	var material := StandardMaterial3D.new()
@@ -99,6 +99,8 @@ func enter(result := "") -> void:
 	scene.camera.global_transform = scene.camera_home
 	scene.beer.transform = scene.beer_rest
 	scene.cigarette.transform = scene.cig_rest
+	scene.beer.get_node("Hand").visible = false
+	scene.cigarette.get_node("Hand").visible = false
 	_screen.set_mode("desktop")
 	if _tween != null:
 		_tween.kill()
@@ -116,7 +118,10 @@ func leave() -> void:
 func labels() -> Array:
 	var out: Array = []
 	for id: String in ACTIONS:
-		out.append(Data.fmt(str(Data.game.room.actions[id]).replace("{title}", Data.game.title)))
+		if id == "music":
+			out.append("%s: %s" % [Data.game.pause.music, Data.game.pause.on if Sound.music_on else Data.game.pause.off])
+		else:
+			out.append(Data.fmt(str(Data.game.room.actions[id]).replace("{title}", Data.game.title)))
 	return out
 
 func header() -> String:
@@ -145,6 +150,10 @@ func update(delta: float) -> void:
 			return
 
 func _do(id: String, source: String) -> void:
+	if id == "music":
+		Sound.set_music_on(not Sound.music_on)
+		Sound.play("blip")
+		return
 	if id != "play" and counts[id] >= MAX_PER_ACTION:
 		caption = Data.fmt(Data.game.room.lines.limit)
 		Sound.play("hurt", 1.4)
@@ -169,6 +178,7 @@ func _line(id: String) -> String:
 func _smoke() -> void:
 	counts.smoke += 1
 	caption = _line("smoke")
+	scene.cigarette.get_node("Hand").visible = true
 	Sound.play("lighter")
 	_tween.tween_property(scene.cigarette, "transform", scene.cig_smoke, 0.6).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(Sound.play.bind("inhale"))
@@ -179,6 +189,7 @@ func _smoke() -> void:
 		_puff.restart())
 	_tween.tween_method(_glow, 1.0, 0.2, 1.4)
 	_tween.tween_property(scene.cigarette, "transform", scene.cig_rest, 0.6).set_trans(Tween.TRANS_SINE)
+	_tween.tween_callback(func() -> void: scene.cigarette.get_node("Hand").visible = false)
 
 func _glow(amount: float) -> void:
 	var ember := scene.cigarette.get_node_or_null("Ember") as MeshInstance3D
@@ -194,13 +205,15 @@ func _beer() -> void:
 	counts.beer += 1
 	caption = _line("beer")
 	var drink: Transform3D = scene.beer_drink
-	var tilted := drink * Transform3D(Basis(Vector3.RIGHT, -0.5), Vector3.ZERO)
+	scene.beer.get_node("Hand").visible = true
+	var tilted := drink * Transform3D(Basis(Vector3.RIGHT, 0.85), Vector3.ZERO)
 	_tween.tween_property(scene.beer, "transform", drink, 0.55).set_trans(Tween.TRANS_SINE)
 	_tween.tween_property(scene.beer, "transform", tilted, 0.35)
 	_tween.tween_callback(Sound.play.bind("sip"))
 	_tween.tween_interval(0.9)
 	_tween.tween_property(scene.beer, "transform", drink, 0.3)
 	_tween.tween_property(scene.beer, "transform", scene.beer_rest, 0.55).set_trans(Tween.TRANS_SINE)
+	_tween.tween_callback(func() -> void: scene.beer.get_node("Hand").visible = false)
 
 func _pc() -> void:
 	counts.pc += 1

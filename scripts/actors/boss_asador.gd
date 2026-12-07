@@ -4,7 +4,7 @@ extends "res://scripts/actors/boss.gd"
 func _ready() -> void:
 	size = Vector2(20, 38)
 	timer = 2.0
-	vel = Vector2(-40, -260)
+	vel = Vector2(-70, 0)
 
 func vulnerable() -> bool:
 	return state != "enter" and not dying
@@ -70,6 +70,18 @@ func behave(delta: float) -> void:
 	pos.x = clampf(pos.x, world.cam_x + 20.0, world.cam_x + 364.0)
 
 func _draw() -> void:
+	if state == "enter" and not dying:
+		# Llega en moto; al terminar la entrada continúa el combate a pie.
+		CharSkin.draw(self, Data.game, "boss_final", "crouch", anim_t, -1, Vector2(2, -5), tint())
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+		for x in [-11.0, 12.0]:
+			draw_circle(Vector2(x, -6), 7.0, Color("16101e"))
+			draw_circle(Vector2(x, -6), 3.0, Color("8f93a6"))
+		draw_rect(Rect2(-14, -15, 25, 7), Color("16101e"))
+		draw_rect(Rect2(-13, -14, 23, 5), Color("c0423a"))
+		draw_line(Vector2(8, -14), Vector2(13, -22), Color("16101e"), 3.0)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var anim := "idle"
 	if dying:
 		anim = "die"

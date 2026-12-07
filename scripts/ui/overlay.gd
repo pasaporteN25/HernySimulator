@@ -75,9 +75,12 @@ func _room() -> void:
 		width = maxi(width, Txt.width(row))
 	var top := 22.0
 	if not room.busy:  # mientras hace algo, la lista se esconde y deja ver la escena
-		draw_rect(Rect2(4, top - 4, width + 26, rows.size() * 13 + 6), Color(0.05, 0.02, 0.1, 0.78))
+		draw_rect(Rect2(4, top - 4, width + 26, rows.size() * 13 + 6), Color(0.05, 0.02, 0.1, 0.88))
+		draw_rect(Rect2(4, top - 4, width + 26, rows.size() * 13 + 6), Color("75637c"), false)
 		for i in rows.size():
 			var chosen: bool = i == room.selected
+			if chosen:
+				draw_rect(Rect2(6, top - 1 + i * 13, width + 22, 11), Color(0.36, 0.26, 0.19, 0.8))
 			Txt.draw(self, rows[i], Vector2(22, top + i * 13), YELLOW if chosen else Color.WHITE)
 			if chosen and _blink(3.0):
 				Txt.draw(self, ">", Vector2(10, top + i * 13), YELLOW)

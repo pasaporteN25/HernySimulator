@@ -12,7 +12,7 @@ Se puede jugar solo o de a dos en la misma pantalla. Al abrirlo aparece el cuart
 | Jugador 2 | Flechas | Z o coma | X o punto | C o guion |
 | Joystick | Palanca o cruceta | X | A | B, Y o RB |
 
-El primer jugador en disparar entra a la partida; el segundo puede sumarse durante el juego. Abajo te agachás y arriba apunta hacia arriba. Usá Esc, P o Start para pausar.
+El primer jugador en disparar entra a la partida; el segundo puede sumarse durante el juego. Abajo te agachás y arriba apunta hacia arriba. Usá Esc, P o Start para pausar. La música se puede activar o desactivar desde el menú del cuarto o la pausa.
 
 ## Jugar en Windows
 

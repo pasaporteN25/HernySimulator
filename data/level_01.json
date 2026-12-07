@@ -43,6 +43,7 @@
     { "x": 1585, "y": 130, "type": "grenades" },
     { "x": 2515, "y": 86,  "type": "life" },
     { "x": 3520, "y": 170, "type": "chori" },
+    { "x": 4160, "y": 170, "type": "germany" },
     { "x": 5140, "y": 170, "type": "chori" },
     { "x": 5180, "y": 170, "type": "grenades" }
   ],

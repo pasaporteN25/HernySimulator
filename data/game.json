@@ -45,6 +45,8 @@
     "moto":    { "hp": 6,  "speed": 135, "score": 300, "faces": ["enemy3", "enemy1"] }
   },
 
+  "bonus": { "germany_score": 500, "germany_text": "¡ALEMANIA! +500" },
+
   "difficulty": {
     "player_hp": 3,
     "lives": 3,

@@ -3,6 +3,7 @@
 Las siguientes pistas son de **MintoDog** y están publicadas bajo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Se incluyen sin modificaciones, con nombres adaptados a los del juego:
 
 - `level.ogg`: [Amusement Park Stage](https://opengameart.org/content/amusement-park-stage), 150 BPM.
+- `room.ogg`: [Cozy Puzzle Title](https://opengameart.org/content/cozy-puzzle-title), 95 BPM.
 - `boss.ogg`: [8bit Action Boss Battle](https://opengameart.org/content/8bit-action-boss-battle), 145 BPM.
 
 Las pistas originales permiten reproducción en bucle. Los archivos de `assets/audio/`, si existen, tienen prioridad como antes; las demás pistas siguen usando la música generada en `assets/gen/audio/`.
