@@ -33,16 +33,25 @@ func verify() -> void:
 	main.record_pending.pop_front()
 	main._next_record()
 	assert(main.state == "room")
-	assert(not "records" in main.room.ACTIONS)
+	assert(main.room.PC_ACTIONS == ["sound", "exit", "play", "videos"])
 	var menu_controls = root.get_node("Controls")
-	menu_controls._prev = {}
-	menu_controls._now = {"kb1": {"left": true}}
-	main.room.update(0.0)
-	assert(main.room.menu_side == -1)
-	menu_controls._now = {"kb1": {"right": true}}
-	main.room.update(0.0)
-	assert(main.room.menu_side == 1)
 	menu_controls._now = {}
+	var camera_position: Vector3 = main.room.scene.camera.global_position
+	var pointer := InputEventMouseMotion.new()
+	pointer.position = Vector2(0, 108)
+	main.room._input(pointer)
+	assert(is_equal_approx(main.room.camera_yaw, -PI * 0.5))
+	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
+	pointer.position = Vector2(main.room.get_viewport().get_visible_rect().size.x, 108)
+	main.room._input(pointer)
+	assert(is_equal_approx(main.room.camera_yaw, PI * 0.5))
+	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
+	pointer.position = Vector2(192, 108)
+	main.room._input(pointer)
+	var screen_center: Vector2 = main.room.scene.camera.unproject_position(
+		main.room.scene.to_global(Vector3(0, 1.23, -0.762)))
+	main.room._handle_click(screen_center)
+	assert(main.room.pc_menu_open and main.room._screen.mode == "pc_menu")
 	main._on_room_play("kb1")
 	assert(main.state == "title")
 	var controls = root.get_node("Controls")

@@ -9,6 +9,7 @@ const YELLOW := Color("ffe066")
 var clock_text := "03:17"
 var mode := "desktop"
 var step := 0  # paso del chiste del navegador
+var pc_selected := 0
 var time := 0.0
 var mode_time := 0.0
 
@@ -28,6 +29,8 @@ func _draw() -> void:
 			_browser()
 		"game":
 			_game()
+		"pc_menu":
+			_pc_menu()
 		_:
 			_desktop()
 	_glass()
@@ -74,6 +77,25 @@ func _icon(at: Vector2, label: String, color: Color) -> void:
 	draw_rect(Rect2(at + Vector2(3, 3), Vector2(12, 3)), color.lightened(0.35))
 	draw_rect(Rect2(at + Vector2(3, 8), Vector2(8, 6)), color.darkened(0.25))
 	Txt.draw(self, label, at + Vector2(9, 22), Color.WHITE, 1, 1)
+
+
+func _pc_menu() -> void:
+	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("17233b"))
+	draw_rect(Rect2(0, 0, 256, 18), Color("263b5d"))
+	Txt.draw(self, Data.game.room.pc_menu_title, Vector2(128, 5), Color.WHITE, 1, 1)
+	var actions: Dictionary = Data.game.room.pc_actions
+	var labels := [
+		str(actions.sound) % (Data.game.pause.on if Sound.music_on else Data.game.pause.off),
+		str(actions.exit),
+		str(actions.play) % Data.game.title,
+		str(actions.videos),
+	]
+	for i in labels.size():
+		var y := 35 + i * 25
+		if i == pc_selected:
+			draw_rect(Rect2(10, y - 4, 236, 20), Color("38537a"))
+			draw_rect(Rect2(10, y - 4, 236, 20), Color("b4c9dc"), false)
+		Txt.draw(self, labels[i], Vector2(128, y), Color.WHITE if i == pc_selected else Color("d5dfed"), 1, 1)
 
 func _browser() -> void:
 	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("e9e6df"))

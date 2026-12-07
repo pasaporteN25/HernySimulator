@@ -58,7 +58,7 @@
     "bosses": { "bus": 270, "grill": 300, "asador": 130 }
   },
 
-  "_doc_room": "menú: el cuarto de {hero1}. Las acciones son fijas (smoke, beer, pc, play); los textos se cambian acá. {title} se reemplaza por el nombre del juego.",
+  "_doc_room": "menú: el cuarto de {hero1}. Las opciones de la PC y los textos del cuarto se cambian acá.",
   "_doc_pause": "menú de pausa del juego: seguir, música y volver al cuarto (HERNAN SIMULATOR)",
   "pause": {
     "title": "PAUSA",
@@ -85,16 +85,17 @@
 
   "room": {
     "header": "EL CUARTO DE {hero1} · {clock}",
-    "menu_hint": "↑↓ ELEGIR · ←→ MOVER",
+    "pointer_hint": "APUNTÁ · CLICK",
+    "pc_menu_title": "OPCIONES DE LA COMPU",
+    "pc_actions": {
+      "sound": "SONIDO: %s",
+      "exit": "SALIR",
+      "play": "JUGAR AL %s",
+      "videos": "VER VIDEOS"
+    },
     "clock_start_minutes": 197,
     "day_cycle_seconds": 600,
     "intro": "SÁBADO A LA NOCHE. ¿QUÉ HACEMOS?",
-    "actions": {
-      "smoke": "FUMAR UN CIGARRILLO",
-      "beer": "TOMAR OTRO SORBO DE CERVEZA",
-      "pc": "MIRAR VIDEOS EN LA PC",
-      "play": "JUGAR AL {title}"
-    },
     "lines": {
       "smoke": ["UNO SOLO Y DEJO.", "EL ÚLTIMO, EN SERIO.", "ESTE NO CUENTA.", "LA PIEZA YA PARECE UN VELATORIO.", "EL PAQUETE ESTÁ POR LA MITAD."],
       "beer": ["TIBIA, PERO ES MÍA.", "OTRO SORBITO.", "LA ESPUMA ES LO ÚNICO FRÍO.", "BRINDO POR NADIE.", "YA ES SOLO SALIVA CON GAS."],
