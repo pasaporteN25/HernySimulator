@@ -449,5 +449,5 @@ func set_daylight(amount: float) -> void:
 
 
 func update_arms() -> void:
-	hands.pose_arm(beer_arm, beer_wrist, camera, 1.0)
+	hands.pose_arm(beer_arm, beer_wrist, camera, -1.0)
 	hands.pose_arm(cig_arm, cig_wrist, camera, -1.0)

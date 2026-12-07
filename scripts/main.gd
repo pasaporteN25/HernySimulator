@@ -23,9 +23,7 @@ var record_letters: Array[int] = []
 var record_cursor := 0
 var record_return := ""
 var record_error := false
-var records_from := "room"
 var final_boss_loss := false
-var title_sel := 0
 var pause_sel := 0  # opción elegida en el menú de pausa
 const PAUSE_ITEMS := 3  # seguir · música · volver al cuarto
 
@@ -74,7 +72,6 @@ func reset(result := "") -> void:
 func _on_room_play(source: String) -> void:
 	room.leave()
 	session.players.append({"source": source, "score": 0, "kills": 0})
-	title_sel = 0
 	go("title")
 	Sound.music("title")
 
@@ -198,12 +195,6 @@ func _physics_process(delta: float) -> void:
 		"victory":
 			if state_time > 10.0 and _joined_confirm():
 				_begin_records("win")
-		"records":
-			if state_time > 0.3:
-				for source: String in Controls.sources():
-					if Controls.confirm_pressed(source):
-						go(records_from)
-						return
 		"record_entry":
 			if state_time > 0.3:
 				_record_input()
@@ -211,24 +202,11 @@ func _physics_process(delta: float) -> void:
 
 func _title_input() -> void:
 	for source: String in Controls.sources():
-		if Controls.pressed(source, "up") or Controls.pressed(source, "down"):
-			title_sel = 1 - title_sel
-			Sound.play("blip")
-			return
 		if Controls.confirm_pressed(source):
-			if title_sel == 1:
-				_show_records()
-			else:
-				if session.players.is_empty():
-					session.players.append({"source": source, "score": 0, "kills": 0})
-				go("story")
+			if session.players.is_empty():
+				session.players.append({"source": source, "score": 0, "kills": 0})
+			go("story")
 			return
-
-
-func _show_records() -> void:
-	records_from = state
-	go("records")
-	Sound.play("select")
 
 
 # Al terminar la partida cada jugador que alcance el top ingresa su propio nombre.

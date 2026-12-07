@@ -8,13 +8,14 @@ const BEER_WRIST := Vector3(0.075, 0.029, 0.041)
 const CIGARETTE_WRIST := Vector3(-0.036, -0.096, -0.017)
 
 var _skin := _material(Color("c18d74"), 0.82)
-var _nail_skin := _material(Color("ce9d8a"), 0.62)
+var _nail_skin := _material(Color("e5c4b4"), 0.62)
 var _sleeve := _material(Color("39546b"), 0.98)
 var _hem := _material(Color("30465a"), 0.98)
 
 
 func beer_grip(prop: Node3D) -> Marker3D:
 	var hand := _hand(prop)
+	hand.scale.x = -1.0
 	_shape(hand, "Palm", [
 		BEER_WRIST + Vector3(0.001, -0.007, 0.002),
 		BEER_WRIST, Vector3(0.067, 0.050, 0.034), Vector3(0.061, 0.073, 0.027),
@@ -25,22 +26,21 @@ func beer_grip(prop: Node3D) -> Marker3D:
 	], Vector3.FORWARD, _skin)
 	# La mano derecha abraza el frente de la lata; cada dedo rodea un arco
 	# distinto y queda apoyado en el metal por el lado interno.
-	var lengths := [-0.36, -0.61, -0.76, -0.65]
-	var widths := [0.0070, 0.0082, 0.0088, 0.0085]
+	var end_angles := [0.16, 0.04, -0.08, -0.18]
+	var widths := [0.0070, 0.0075, 0.0080, 0.0072]
 	var names := ["Little", "Ring", "Middle", "Index"]
 	for i in range(4):
 		var y := 0.045 + i * 0.018
-		var end_angle: float = lengths[i]
+		var end_angle: float = end_angles[i]
 		var width: float = widths[i]
-		var last_joint := _around_can(end_angle + 0.28, y - 0.002, 0.054)
-		var tip := _around_can(end_angle, y - 0.006, 0.052)
+		var last_joint := _around_can(end_angle + 0.22, y - 0.002, 0.051)
+		var tip := _around_can(end_angle, y - 0.006, 0.049)
 		_digit(hand, names[i], [
-			_around_can(1.22, y, 0.065),
-			_around_can(0.84, y + 0.001, 0.055),
-			_around_can(0.35, y + 0.001, 0.054),
+			Vector3(0.061, y, -0.013), Vector3(0.054, y + 0.001, 0.006),
+			_around_can(0.68, y + 0.001, 0.053),
 			last_joint, tip,
 		], Vector3.UP, width)
-		_nail(hand, names[i] + "Nail", last_joint, tip, _around_can(end_angle + 0.13, 0.0, 1.0), width)
+		_nail(hand, names[i] + "Nail", last_joint, tip, _around_can(end_angle + 0.20, 0.0, 1.0), width)
 	var thumb_joint := Vector3(0.022, 0.125, 0.045)
 	var thumb_tip := Vector3(-0.003, 0.120, 0.048)
 	_digit(hand, "Thumb", [

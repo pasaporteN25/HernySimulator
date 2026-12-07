@@ -71,11 +71,9 @@
   },
 
   "records": {
-    "menu": "VER RÉCORDS",
     "start": "JUGAR",
     "title": "TOP 5 RÉCORDS",
     "empty": "TODAVÍA NO HAY RÉCORDS",
-    "back": "DISPARO PARA VOLVER",
     "entry_title": "¡NUEVO RÉCORD!",
     "entry_prompt": "J%d  PUNTOS %06d",
     "entry_hint": "ARRIBA/ABAJO: LETRA  IZQ/DER: POSICIÓN",
@@ -85,7 +83,7 @@
 
   "room": {
     "header": "EL CUARTO DE {hero1} · {clock}",
-    "pointer_hint": "BORDES: GIRAR   CLIC: USAR",
+    "pointer_hint": "MOUSE: MIRAR   CLIC: USAR",
     "pc_back_hint": "ESC O CLIC DERECHO: VOLVER",
     "pc_menu_title": "OPCIONES DE LA COMPU",
     "pc_actions": {

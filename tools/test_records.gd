@@ -61,33 +61,31 @@ func verify() -> void:
 		var pointer_target: Vector2 = room_camera.unproject_position(main.room.scene.to_global(sample.point))
 		assert(main.room._desk_target(pointer_target) == sample.action)
 	var pointer := InputEventMouseMotion.new()
-	# En el escritorio se mueve el cursor. La cámara sólo gira en los bordes.
+	# El cursor visible controla toda la mirada; la silla no se traslada.
 	var area: Vector2 = main.room.get_viewport().get_visible_rect().size
 	pointer.position = area * Vector2(0.75, 0.50)
 	main.room._input(pointer)
-	main.room.update(0.25)
-	assert(is_zero_approx(main.room.camera_yaw))
-	pointer.position.x = 1.0
-	main.room._input(pointer)
-	main.room.update(2.0)
-	assert(is_equal_approx(main.room.camera_yaw, PI * 0.5))
+	assert(is_equal_approx(main.room.camera_yaw, PI * 0.25))
 	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
-	pointer.position.x = area.x - 1.0
+	pointer.position.x = area.x * 0.25
 	main.room._input(pointer)
-	main.room.update(4.0)
-	assert(is_equal_approx(main.room.camera_yaw, -PI * 0.5))
+	assert(is_equal_approx(main.room.camera_yaw, -PI * 0.25))
+	pointer.position.x = area.x * 0.5
+	main.room._input(pointer)
+	assert(is_zero_approx(main.room.camera_yaw))
 	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
 	main.room.enter()
+	assert(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
 	var camera: Camera3D = main.room.scene.camera
 	var screen: MeshInstance3D = main.room.scene.screen
 	var screen_center := camera.unproject_position(screen.global_position)
 	main.room._handle_click(screen_center)
 	assert(main.room.pc_menu_open and main.room._screen.mode == "pc_menu")
-	assert(camera.global_position.is_equal_approx(camera_position) and camera.fov < 30.0)
+	assert(camera.global_position.is_equal_approx(camera_position) and camera.fov > 30.0 and camera.fov < 40.0)
 	var surface_size := (screen.mesh as QuadMesh).size
 	var origin := camera.unproject_position(screen.to_global(Vector3(-surface_size.x, surface_size.y, 0) * 0.5))
 	var corner := camera.unproject_position(screen.to_global(Vector3(surface_size.x, -surface_size.y, 0) * 0.5))
-	assert((corner - origin).x > area.x * 0.70)
+	assert((corner - origin).x > area.x * 0.50 and (corner - origin).x < area.x * 0.85)
 	# El foco y el clic coinciden con cada fila dibujada en la pantalla física.
 	for index in main.room.PC_ACTIONS.size():
 		var center: Vector2 = main.room.ScreenDraw._row_rect(index).get_center() / main.room.ScreenDraw.SIZE
@@ -101,15 +99,15 @@ func verify() -> void:
 	main.room._input(escape)
 	assert(not main.room.pc_menu_open and camera.fov == main.room._room_fov)
 	main._on_room_play("kb1")
-	assert(main.state == "title")
+	assert(main.state == "title" and main.leaderboard.entries.size() > 0)
 	var controls = root.get_node("Controls")
 	controls._prev = {}
 	controls._now = {"kb1": {"down": true}}
 	main._title_input()
-	assert(main.title_sel == 1)
+	assert(main.state == "title")
 	controls._now = {"kb1": {"fire": true}}
 	main._title_input()
-	assert(main.state == "records" and main.records_from == "title")
+	assert(main.state == "story")
 	controls._now = {}
 	controls._prev = {}
 	# La derrota solo ofrece guardar si el último jefe estaba activo.

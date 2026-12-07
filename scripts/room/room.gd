@@ -26,9 +26,7 @@ var camera_yaw := 0.0
 var pc_menu_open := false
 var pc_selected := 0
 
-const EDGE_ZONE := 0.09
-const PAN_SPEED := 1.45
-const PC_FOV := 22.5
+const PC_FOV := 33.0
 
 # Cajas generosas para poder elegir los objetos pequeños a 384×216.
 const DESK_TARGETS := {
@@ -158,8 +156,6 @@ func update(delta: float) -> void:
 	var daylight := 0.5 + 0.5 * sin((minutes / 1440.0 - 0.25) * TAU)
 	scene.set_daylight(daylight)
 	scene.fan.tick(delta)
-	if not busy and not pc_menu_open:
-		_pan_at_edge(delta)
 	scene.update_arms()
 	scene.monitor_light.light_energy = 1.4 + sin(time * 7.0) * 0.05 + (0.3 if _screen.mode == "browser" else 0.0)
 	if busy or not pc_menu_open:
@@ -186,6 +182,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_pointer = event.position
 		if not busy:
+			if not pc_menu_open:
+				var width := maxf(get_viewport().get_visible_rect().size.x, 1.0)
+				camera_yaw = lerpf(-PI * 0.5, PI * 0.5, clampf(_pointer.x / width, 0.0, 1.0))
+				_apply_camera_yaw()
 			_hover()
 	elif busy:
 		return
@@ -203,19 +203,6 @@ func _input(event: InputEvent) -> void:
 func _forget_pointer() -> void:
 	_pointer = Vector2(-1, -1)
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
-
-
-func _pan_at_edge(delta: float) -> void:
-	var area := get_viewport().get_visible_rect()
-	if not area.has_point(_pointer):
-		return
-	var x := _pointer.x / area.size.x
-	var steer := smoothstep(0.0, EDGE_ZONE, EDGE_ZONE - x) - smoothstep(1.0 - EDGE_ZONE, 1.0, x)
-	if is_zero_approx(steer):
-		return
-	camera_yaw = clampf(camera_yaw + steer * PAN_SPEED * delta, -PI / 2.0, PI / 2.0)
-	_apply_camera_yaw()
-	_hover()
 
 
 func _apply_camera_yaw() -> void:

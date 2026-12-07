@@ -50,8 +50,6 @@ func _draw() -> void:
 				Txt.draw(self, "APRETÁ DISPARO PARA CONTINUAR", Vector2(192, 168), Color.WHITE, 1, 1)
 		"victory":
 			_victory()
-		"records":
-			_records()
 		"record_entry":
 			_record_entry()
 
@@ -82,22 +80,6 @@ func _room() -> void:
 	if room.fade > 0.0:
 		draw_rect(Rect2(0, 0, 384, 216), Color(0, 0, 0, room.fade))
 
-func _records() -> void:
-	_shade(0.87)
-	var labels: Dictionary = Data.game.records
-	Txt.draw(self, labels.title, Vector2(192, 20), YELLOW, 2, 1)
-	if main.leaderboard.entries.is_empty():
-		Txt.draw(self, labels.empty, Vector2(192, 88), Color.WHITE, 1, 1)
-	else:
-		for i in main.leaderboard.entries.size():
-			var entry: Dictionary = main.leaderboard.entries[i]
-			var y: int = 60 + i * 19
-			Txt.draw(self, "%d." % (i + 1), Vector2(74, y), YELLOW)
-			Txt.draw(self, str(entry.name), Vector2(100, y), Color.WHITE)
-			Txt.draw(self, "%06d" % int(entry.score), Vector2(310, y), SKY, 1, 2)
-	Txt.draw(self, labels.back, Vector2(192, 192), Color.WHITE, 1, 1)
-
-
 func _record_entry() -> void:
 	_backdrop(0.0)
 	_shade(0.85)
@@ -127,14 +109,26 @@ func _title() -> void:
 	var bob := roundf(sin(main.total_time * 2.0) * 2.0)
 	Txt.draw(self, Data.fmt(Data.game.title), Vector2(192, 14 + bob), YELLOW, 4, 1)
 	Txt.draw(self, Data.fmt(Data.game.subtitle), Vector2(192, 54), RED, 2, 1)
-	CharSkin.draw(self, Data.game, "hero1", "run", main.total_time, 1, Vector2(42, 132), Color.WHITE, 2)
-	CharSkin.draw(self, Data.game, "hero2", "run", main.total_time + 0.2, -1, Vector2(342, 132), Color.WHITE, 2)
-	var items := [Data.game.records.start, Data.game.records.menu]
-	for i in items.size():
-		var chosen: bool = i == main.title_sel
-		Txt.draw(self, items[i], Vector2(192, 98 + i * 13), YELLOW if chosen else Color.WHITE, 1, 1)
-		if chosen:
-			Txt.draw(self, ">", Vector2(128, 98 + i * 13), YELLOW)
+	CharSkin.draw(self, Data.game, "hero1", "run", main.total_time, 1, Vector2(28, 139), Color.WHITE)
+	CharSkin.draw(self, Data.game, "hero2", "run", main.total_time + 0.2, -1, Vector2(356, 139), Color.WHITE)
+	var play_panel := Rect2(22, 66, 136, 68)
+	draw_rect(play_panel, Color(0.05, 0.02, 0.1, 0.86))
+	draw_rect(play_panel, Color("75637c"), false)
+	Txt.draw(self, Data.game.records.start, Vector2(91, 91), YELLOW, 2, 1)
+	Txt.draw(self, "DISPARO PARA JUGAR", Vector2(90, 116), Color.WHITE, 1, 1)
+	var score_panel := Rect2(166, 66, 196, 68)
+	draw_rect(score_panel, Color(0.05, 0.02, 0.1, 0.88))
+	draw_rect(score_panel, Color("75637c"), false)
+	Txt.draw(self, Data.game.records.title, Vector2(264, 72), YELLOW, 1, 1)
+	if main.leaderboard.entries.is_empty():
+		Txt.draw(self, Data.game.records.empty, Vector2(264, 100), Color.WHITE, 1, 1)
+	else:
+		for i in mini(main.leaderboard.entries.size(), 5):
+			var entry: Dictionary = main.leaderboard.entries[i]
+			var y := 84 + i * 9
+			Txt.draw(self, "%d." % (i + 1), Vector2(176, y), YELLOW)
+			Txt.draw(self, str(entry.name), Vector2(195, y), Color.WHITE)
+			Txt.draw(self, "%06d" % int(entry.score), Vector2(351, y), SKY, 1, 2)
 	_controls(140)
 
 func _controls(y: float) -> void:
