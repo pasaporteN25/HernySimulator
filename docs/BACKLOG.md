@@ -42,18 +42,19 @@ Si una tarea mezcla ambos, la lógica la hace Claude y deja ganchos claros (nomb
 - Baile de la victoria de HERNY: `assets/characters/hero1/dance.png` (12 cuadros 40×48) usado en el festejo (`CharSkin.dance`). Herramienta: `tools/video_to_dance.py`.
 - Menú de pausa en HERNANSLUG: seguir, música sí/no (se recuerda en `user://settings.cfg`) y **volver a HERNAN SIMULATOR** (el cuarto 3D). Textos en `data/game.json` → `pause`. Prueba: `godot --headless --path . --fixed-fps 60 -- --bot=1 --pausetest --max-time=150` debe imprimir `PAUSETEST OK`.
 - Guardar partida: **no hace falta por ahora**. El top 5 de HERNANSLUG guarda puntajes locales al ganar o al terminar frente al jefe final; se consulta desde su pantalla de título.
-- El cuarto tiene ciclo de diez minutos con reloj sincronizado e iluminación gradual; se redondearon manos y mangas. Se detallaron armas, granada y lanzamiento, y el último tramo tiene música propia. Falta revisión visual y auditiva de Lucas en Windows.
-- El cuarto ofrece música sí/no y nuevas animaciones de fumar y beber; chori redibujado, bonus de Alemania y entrada del jefe final en moto. Falta revisión de Lucas y probar el ejecutable de Windows.
+- El cuarto tiene cámara en primera persona con giro lateral por bordes, cursor libre, acciones por clic, música en los parlantes y PC ampliada con opciones legibles. Las manos, la lata, el paquete y el ventilador se rediseñaron; el ventilador oscila y gira. Queda la revisión completa de Lucas en Windows.
+- La moto de los motochorros tiene tanque, motor, escape y suspensión; usan caras de Jony que ya estaban en el juego. Las paradas dicen 549 y la fachada del club dice Club Social y Deportivo Llavallol.
+- `hero1/head_recut.png` elimina el halo lateral de la cara sin reemplazar `head.png`. Para rehacer fielmente el recorte a partir de la foto original todavía hace falta que Lucas la copie en `originals/` (carpeta ignorada por Git).
 - Avances visuales de A y D: cuarto con escritorio, parlantes, ventana y objetos más detallados; monitor con paisaje nocturno y reflejo sutil; 549 redibujado con puertas animadas, franjas, ventanillas y frente. Las teclas y luces del cuarto usan MultiMesh para reducir llamadas. El cuarto suma repisa, taza, cuaderno y aspas de ventilador orientadas sobre su eje; las franjas del 549 son más legibles y el festejo tiene luces, guirnaldas, torta detallada, sombras y movimiento adicional. El baile original sigue cortado a las rodillas. La entrega prevista es el ejecutable de Windows; falta probarlo y pulir según devolución de Lucas.
 
 ## Backlog
 
-### A. Pulir el cuarto 3D (Codex) — prioridad alta
-El cuarto de HERNY (menú en primera persona) puede verse mucho mejor: modelos más detallados, iluminación, materiales, la PC, la cerveza, el cigarrillo, la ventana, ambiente nocturno. Ver `docs/PIXEL_3D.md` por la investigación de estilo. Mantener GL Compatibility y el estilo pixelado; la entrega web queda para más adelante.
+### A. Pulir el cuarto 3D (Codex) — hecho para V1.0.0
+La cámara gira hasta 180° sin trasladar al jugador; el cursor permite apuntar a la PC, parlantes, cigarrillo y cerveza. La PC amplía su pantalla para mostrar opciones legibles. Se suavizaron los materiales, se agregó luz direccional con sombras y se rediseñó el ventilador para oscilar. Falta la revisión de Lucas en Windows.
 
-### B. Menú compacto del cuarto
+### B. Menú compacto del cuarto — reemplazado
 
-Lucas eligió el menú compacto: muestra dos opciones y se puede mover a izquierda o derecha para dejar la ventana libre. Se conserva el control con teclado y joystick.
+Lucas pidió reemplazar las opciones movibles por cámara limitada y objetos clickeables. La PC concentra sonido, salir, jugar y ver videos; el resto se activa apuntando a cada objeto.
 
 ### C. Opciones de solo diálogo en el cuarto — opcional
 
@@ -68,7 +69,7 @@ El primer jefe es el colectivo (`boss_bus`, "EL 549 DE {boss_bus}"; dibujo en `s
 
 ### E. Mejorar el recorte de las caras (Codex)
 Las caras están bastante bien, pero el recorte se puede mejorar: máscara de la cabeza sin fondo (rembg), mejor encuadre y retoque a mano de ojos, boca, pelo y barba a 22–24 px (ver `docs/ASSETS.md`).
-Lucas pidió priorizar `hero1`: su recorte actual tiene un halo de fondo. Hay preparado un `head_recut.png` opcional y una guía en `docs/ASSETS.md`; falta la foto original para generar y revisar el recorte, sin reemplazar `head.png`.
+Lucas pidió priorizar `hero1`: `assets/characters/hero1/head_recut.png` quita el halo celeste lateral a partir del arte existente; `head.png` se conserva. Para un recorte fiel nuevo todavía falta la foto original, que no se subirá al repositorio.
 
 Las más flojas: `pako_fiesta` (foto movida y con luz rosada), `jony_cama`, `jony_espejo`, `hero1_joven`. Herramienta: `tools/photo_to_head.py`; las fotos originales solo están en la máquina de Lucas (`originals/`): pedirlas si hacen falta.
 

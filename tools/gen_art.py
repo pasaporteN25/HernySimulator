@@ -388,6 +388,7 @@ def banner_flags(d, x0, x1, y, rng):
 
 
 def make_zone(index, width):
+    zone = LEVEL["zones"][index - 1]
     rng = random.Random(100 + index)
     img = Image.new("RGBA", (width, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -429,8 +430,8 @@ def make_zone(index, width):
             k += 1
         for sx in (180, 900, 1560):  # paradas de bondi
             d.rectangle([sx, GROUND - 46, sx + 2, GROUND + 4], fill=rgb("c8c8d0"))
-            d.rectangle([sx - 12, GROUND - 60, sx + 14, GROUND - 46], fill=rgb("2f58a8"), outline=OUTLINE)
-            text(d, sx + 1, GROUND - 58, "60", rgb("f4f4f4"))
+            d.rectangle([sx - 18, GROUND - 67, sx + 20, GROUND - 46], fill=rgb("2f58a8"), outline=OUTLINE)
+            text(d, sx + 1, GROUND - 67, zone["bus_stop_label"], rgb("f4f4f4"), scale=2)
         poles = list(range(40, width + 200, 300))
         cables(d, poles, rng)
         for px in poles:
@@ -445,9 +446,9 @@ def make_zone(index, width):
         # sede del club
         d.rectangle([260, 60, 620, GROUND], fill=rgb("d9cfae"), outline=OUTLINE)
         d.polygon([(252, 60), (440, 28), (628, 60)], fill=rgb("8a2f2f"), outline=OUTLINE)
-        d.rectangle([290, 68, 590, 100], fill=rgb("35588a"), outline=OUTLINE)
-        text(d, 440, 72, "CLUB SOCIAL Y DEPORTIVO", rgb("f4f4f4"))
-        text(d, 440, 85, "LA TORTA", rgb("ffe066"))
+        d.rectangle([290, 68, 590, 104], fill=rgb("35588a"), outline=OUTLINE)
+        text(d, 440, 74, zone["club_type"], rgb("f4f4f4"))
+        text(d, 440, 82, zone["name"], rgb("ffe066"), scale=2)
         for wx in range(292, 580, 56):
             window(d, wx, 112, 30, 26, rng)
         door(d, 428, rgb("5a3a28"))

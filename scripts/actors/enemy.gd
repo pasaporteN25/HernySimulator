@@ -1,6 +1,7 @@
 extends "res://scripts/actors/actor.gd"
 
 const CAMP_LIMIT := 12.0  # segundos máximos arriba de una plataforma
+const MotorcycleArt := preload("res://scripts/actors/motorcycle_art.gd")
 
 var type := "grunt"
 var face := "enemy1"
@@ -230,17 +231,9 @@ func _draw() -> void:
 			return
 		if dying:
 			CharSkin.draw(self, Data.game, face, "die", anim_t, facing)
-		else:
-			CharSkin.draw(self, Data.game, face, "crouch", anim_t, facing, Vector2(-facing * 2.0, -5))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1))
-		for wx in [-11.0, 12.0]:
-			draw_circle(Vector2(wx, -6), 7.0, ink)
-			draw_circle(Vector2(wx, -6), 3.0, Color("8f93a6"))
-		draw_rect(Rect2(-14, -15, 25, 7), ink)
-		draw_rect(Rect2(-13, -14, 23, 5), tint() * Color("c0423a"))
-		draw_line(Vector2(8, -14), Vector2(13, -22), ink, 3.0)
-		draw_rect(Rect2(-22, -9, 6, 2), Color(0.8, 0.8, 0.85, 0.7))
-		draw_set_transform(Vector2.ZERO)
+		MotorcycleArt.draw_bike(self, facing, pos.x * facing / 8.0, tint(), MotorcycleArt.MOTO_PAINT)
+		if not dying:
+			MotorcycleArt.draw_rider(self, face, facing, tint(), Color("3c4560"))
 		return
 	if dying:
 		if timer > 0.3 or int(timer * 20.0) % 2 == 0:

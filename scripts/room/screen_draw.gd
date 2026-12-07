@@ -60,9 +60,6 @@ func _desktop() -> void:
 	_icon(Vector2(14, 12), "NAVEGADOR", Color("e8b84a"))
 	_icon(Vector2(14, 48), Data.game.title.left(11), Color("d8453c"))
 	_icon(Vector2(14, 84), "MP3 VIEJOS", Color("7ac6f0"))
-	# Puntero pixelado, en una zona vacía que no tapa el reflejo ni los rótulos.
-	draw_colored_polygon(PackedVector2Array([Vector2(111, 64), Vector2(111, 78), Vector2(115, 74), Vector2(118, 80), Vector2(120, 79), Vector2(117, 73), Vector2(123, 73)]), Color("101320"))
-	draw_colored_polygon(PackedVector2Array([Vector2(112, 66), Vector2(112, 75), Vector2(115, 72), Vector2(120, 72)]), Color("eee9d9"))
 	draw_rect(Rect2(0, 132, 256, 12), Color("0e1a38"))
 	draw_rect(Rect2(0, 132, 256, 1), Color("6c83a6"))
 	draw_rect(Rect2(2, 134, 37, 8), Color("314e7e"))
@@ -79,23 +76,34 @@ func _icon(at: Vector2, label: String, color: Color) -> void:
 	Txt.draw(self, label, at + Vector2(9, 22), Color.WHITE, 1, 1)
 
 
+static func _row_rect(index: int) -> Rect2:
+	return Rect2(7, 22 + index * 29, 242, 26)
+
+
+static func row_at(pixel: Vector2) -> int:
+	for i in 4:
+		if _row_rect(i).has_point(pixel):
+			return i
+	return -1
+
+
 func _pc_menu() -> void:
-	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("17233b"))
-	draw_rect(Rect2(0, 0, 256, 18), Color("263b5d"))
-	Txt.draw(self, Data.game.room.pc_menu_title, Vector2(128, 5), Color.WHITE, 1, 1)
+	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("122031"))
+	Txt.draw(self, Data.game.room.pc_menu_title, Vector2(12, 6), Color("bfe2de"), 1, 0, false)
 	var actions: Dictionary = Data.game.room.pc_actions
 	var labels := [
 		str(actions.sound) % (Data.game.pause.on if Sound.music_on else Data.game.pause.off),
 		str(actions.exit),
-		str(actions.play) % Data.game.title,
+		str(actions.play) % str(Data.game.title).to_upper(),
 		str(actions.videos),
 	]
 	for i in labels.size():
-		var y := 35 + i * 25
-		if i == pc_selected:
-			draw_rect(Rect2(10, y - 4, 236, 20), Color("38537a"))
-			draw_rect(Rect2(10, y - 4, 236, 20), Color("b4c9dc"), false)
-		Txt.draw(self, labels[i], Vector2(128, y), Color.WHITE if i == pc_selected else Color("d5dfed"), 1, 1)
+		var row := _row_rect(i)
+		var selected := i == pc_selected
+		draw_rect(row, Color("d1ede9") if selected else Color("263c50"))
+		draw_rect(Rect2(row.position, Vector2(3, row.size.y)), Color("5eb4a4"))
+		Txt.draw(self, labels[i], row.position + Vector2(10, 4),
+			Color("132c32") if selected else Color.WHITE, 2, 0, false)
 
 func _browser() -> void:
 	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("e9e6df"))

@@ -1,5 +1,6 @@
 extends Node3D
 
+const PedestalFan := preload("res://scripts/room/pedestal_fan.gd")
 const RoomHands := preload("res://scripts/room/room_hands.gd")
 
 const DeskProps := preload("res://scripts/room/desk_props.gd")
@@ -16,10 +17,11 @@ var cig_rest: Transform3D
 var cig_smoke: Transform3D
 var smoke_origin: Marker3D
 var monitor_light: OmniLight3D
-var fan: Node3D
+var fan: PedestalFan
 var daylight_sky: StandardMaterial3D
 var room_environment: Environment
 var window_light: OmniLight3D
+var daylight_key: DirectionalLight3D
 var beer_arm: Node3D
 var cig_arm: Node3D
 var beer_wrist: Marker3D
@@ -30,8 +32,8 @@ var hands := RoomHands.new()
 func _material(color: Color, emissive: bool = false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	material.roughness = 1.0
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	material.roughness = 0.82
 	if emissive:
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		material.emission_enabled = true
@@ -194,9 +196,21 @@ func build() -> void:
 	environment.environment.ambient_light_color = Color("5b596c")
 	environment.environment.ambient_light_energy = 0.55
 	add_child(environment)
+	# Una luz direccional entra por la ventana y proyecta sombras suaves, lo que
+	# separa muebles y objetos sin cambiar la composición low-poly del cuarto.
+	daylight_key = DirectionalLight3D.new()
+	daylight_key.name = "WindowKeyLight"
+	daylight_key.rotation_degrees = Vector3(-52.0, -25.0, 0.0)
+	daylight_key.light_color = Color("889ab9")
+	daylight_key.light_energy = 0.04
+	daylight_key.shadow_enabled = true
+	daylight_key.directional_shadow_max_distance = 5.0
+	daylight_key.directional_shadow_fade_start = 0.85
+	add_child(daylight_key)
 	_box(self, "Floor", Vector3(0, -0.04, 0), Vector3(3.2, 0.08, 3.0), wood)
 	_box(self, "Ceiling", Vector3(0, 2.52, 0), Vector3(3.2, 0.08, 3.0), dark)
 	_box(self, "BackWall", Vector3(0, 1.25, -1.53), Vector3(3.2, 2.5, 0.06), wall)
+	_box(self, "RearWall", Vector3(0, 1.25, 1.53), Vector3(3.2, 2.5, 0.06), wall)
 	_box(self, "LeftWall", Vector3(-1.63, 1.25, 0), Vector3(0.06, 2.5, 3.0), wall)
 	_box(self, "RightWall", Vector3(1.63, 1.25, 0), Vector3(0.06, 2.5, 3.0), wall)
 	# Zócalos y cornisa ayudan a leer la profundidad incluso sin sombras dinámicas.
@@ -367,32 +381,11 @@ func build() -> void:
 	_box(self, "Clothes", Vector3(-0.90, 0.035, 0.75), Vector3(0.5, 0.06, 0.35), red).rotation.y = 0.35
 	_box(self, "PizzaBox", Vector3(0.65, 0.06, 0.45), Vector3(0.40, 0.09, 0.40), _material(Color("b98d5b"))).rotation.y = 0.2
 	_cylinder(self, "EmptyBottle", Vector3(-0.52, 0.12, 0.70), 0.045, 0.24, _material(Color("55735a"))).rotation.z = 1.4
-	# El soporte inclina el rotor para que mire hacia el cuarto. Sus aspas están
-	# en el plano XZ: room.gd anima fan.rotation.y y así giran sobre su eje.
-	_cylinder(self, "FanBase", Vector3(-1.18, 0.04, 0.92), 0.18, 0.07, dark)
-	_cylinder(self, "FanPole", Vector3(-1.18, 0.53, 0.92), 0.025, 0.95, metal)
-	var fan_mount := Node3D.new()
-	fan_mount.name = "FanMount"
-	fan_mount.position = Vector3(-1.18, 1.04, 0.92)
-	fan_mount.rotation.x = PI / 2.0
-	add_child(fan_mount)
-	fan = Node3D.new()
-	fan.name = "Fan"
-	fan_mount.add_child(fan)
-	_cylinder(fan, "FanHub", Vector3.ZERO, 0.075, 0.09, metal)
-	for i in range(3):
-		var angle := float(i) * TAU / 3.0
-		var blade := _box(fan, "FanBlade", Vector3(sin(angle), 0, cos(angle)) * 0.17, Vector3(0.10, 0.025, 0.32), metal)
-		blade.rotation.y = angle
-	# La rejilla queda fija; el rotor conserva su nodo y animación existentes.
-	var guard := Node3D.new()
-	guard.name = "FanGuard"
-	guard.position = fan_mount.position + Vector3(0, 0, 0.055)
-	add_child(guard)
-	for i in range(8):
-		var angle := float(i) * TAU / 8.0
-		var wire := _box(guard, "GuardWire", Vector3(-sin(angle), cos(angle), 0) * 0.18, Vector3(0.012, 0.35, 0.012), dark)
-		wire.rotation.z = angle
+	fan = PedestalFan.new()
+	fan.name = "PedestalFan"
+	fan.position = Vector3(-1.29, 0.0, 0.39)
+	add_child(fan)
+	_light(self, "FanWindowBounce", Vector3(-0.64, 1.68, 0.59), Color("bbd1df"), 0.55, 1.85)
 	_cylinder(self, "Ashtray", Vector3(-0.47, 0.82, -0.25), 0.13, 0.035, metal)
 	for i in range(3):
 		var butt := _cylinder(self, "CigaretteButt", Vector3(-0.52 + i * 0.05, 0.85, -0.25), 0.009, 0.07, cream)
@@ -448,6 +441,8 @@ func set_daylight(amount: float) -> void:
 	daylight_sky.emission = sky_color
 	room_environment.ambient_light_color = Color("5b596c").lerp(Color("b9c5ca"), day)
 	room_environment.ambient_light_energy = lerpf(0.55, 0.9, day)
+	daylight_key.light_color = Color("889ab9").lerp(Color("f3d6b3"), day)
+	daylight_key.light_energy = lerpf(0.04, 0.34, day)
 	window_light.light_energy = day * 1.2
 	get_node("Moon").visible = day < 0.35
 	get_node("Stars").visible = day < 0.35

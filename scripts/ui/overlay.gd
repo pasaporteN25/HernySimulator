@@ -75,8 +75,10 @@ func _room() -> void:
 		summary += "%s %d   " % [counters[id], room.counts[id]]
 	Txt.draw(self, summary.strip_edges(), Vector2(378, 3), SKY, 1, 2)
 	draw_rect(Rect2(0, 200, 384, 16), Color(0.05, 0.02, 0.1, 0.78))
+	var hint: String = Data.game.room.pc_back_hint if room.pc_menu_open else Data.game.room.pointer_hint
+	if not room.busy:
+		Txt.draw(self, hint, Vector2(6, 188), Color.WHITE)
 	Txt.draw(self, room.caption, Vector2(192, 204), Color.WHITE, 1, 1)
-	Txt.draw(self, Data.game.room.pointer_hint, Vector2(5, 204), SKY)
 	if room.fade > 0.0:
 		draw_rect(Rect2(0, 0, 384, 216), Color(0, 0, 0, room.fade))
 

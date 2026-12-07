@@ -42,7 +42,7 @@
     "thrower": { "hp": 3,  "speed": 30, "score": 150, "faces": ["enemy4", "enemy2"] },
     "bouncer": { "hp": 16, "speed": 24, "score": 500, "faces": ["bouncer"] },
     "pigeon":  { "hp": 2,  "speed": 55, "score": 200, "faces": [] },
-    "moto":    { "hp": 6,  "speed": 135, "score": 300, "faces": ["enemy3", "enemy1"] }
+    "moto":    { "hp": 6,  "speed": 135, "score": 300, "faces": ["jony_polo", "jony_espejo", "jony_teatro"] }
   },
 
   "bonus": { "germany_score": 500, "germany_text": "¡ALEMANIA! +500" },
@@ -85,7 +85,8 @@
 
   "room": {
     "header": "EL CUARTO DE {hero1} · {clock}",
-    "pointer_hint": "APUNTÁ · CLICK",
+    "pointer_hint": "BORDES: GIRAR   CLIC: USAR",
+    "pc_back_hint": "ESC O CLIC DERECHO: VOLVER",
     "pc_menu_title": "OPCIONES DE LA COMPU",
     "pc_actions": {
       "sound": "SONIDO: %s",

@@ -34,24 +34,72 @@ func verify() -> void:
 	main._next_record()
 	assert(main.state == "room")
 	assert(main.room.PC_ACTIONS == ["sound", "exit", "play", "videos"])
+	assert(load("res://scripts/actors/skin.gd").head("hero1").resource_path.ends_with("head_recut.png"))
+	var game_data: Node = root.get_node("Data")
+	assert(game_data.game.enemies.moto.faces == ["jony_polo", "jony_espejo", "jony_teatro"])
+	assert(game_data.level.zones[1].bus_stop_label == "549")
+	assert(game_data.level.zones[2].name == "LLAVALLOL")
+	assert(game_data.level.zones[2].club_type == "CLUB SOCIAL Y DEPORTIVO")
+	var fan: Node3D = main.room.scene.fan
+	var fan_head: Node3D = fan.get_node("OscillatingHead")
+	var fan_rotor: Node3D = fan.get_node("OscillatingHead/Basket/Rotor")
+	var fan_yaw: float = fan_head.rotation.y
+	var blade_angle: float = fan_rotor.rotation.z
+	fan.call("tick", 0.25)
+	assert(not is_equal_approx(fan_head.rotation.y, fan_yaw))
+	assert(not is_equal_approx(fan_rotor.rotation.z, blade_angle))
 	var menu_controls = root.get_node("Controls")
 	menu_controls._now = {}
 	var camera_position: Vector3 = main.room.scene.camera.global_position
+	var room_camera: Camera3D = main.room.scene.camera
+	for sample: Dictionary in [
+		{"point": Vector3(-0.56, 0.96, -0.80), "action": "music"},
+		{"point": Vector3(-0.47, 0.87, -0.25), "action": "smoke"},
+		{"point": Vector3(0.65, 0.90, -0.22), "action": "beer"},
+		{"point": Vector3(0.0, 1.22, -0.91), "action": "pc"},
+	]:
+		var pointer_target: Vector2 = room_camera.unproject_position(main.room.scene.to_global(sample.point))
+		assert(main.room._desk_target(pointer_target) == sample.action)
 	var pointer := InputEventMouseMotion.new()
-	pointer.position = Vector2(0, 108)
+	# En el escritorio se mueve el cursor. La cámara sólo gira en los bordes.
+	var area: Vector2 = main.room.get_viewport().get_visible_rect().size
+	pointer.position = area * Vector2(0.75, 0.50)
 	main.room._input(pointer)
-	assert(is_equal_approx(main.room.camera_yaw, -PI * 0.5))
-	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
-	pointer.position = Vector2(main.room.get_viewport().get_visible_rect().size.x, 108)
+	main.room.update(0.25)
+	assert(is_zero_approx(main.room.camera_yaw))
+	pointer.position.x = 1.0
 	main.room._input(pointer)
+	main.room.update(2.0)
 	assert(is_equal_approx(main.room.camera_yaw, PI * 0.5))
 	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
-	pointer.position = Vector2(192, 108)
+	pointer.position.x = area.x - 1.0
 	main.room._input(pointer)
-	var screen_center: Vector2 = main.room.scene.camera.unproject_position(
-		main.room.scene.to_global(Vector3(0, 1.23, -0.762)))
+	main.room.update(4.0)
+	assert(is_equal_approx(main.room.camera_yaw, -PI * 0.5))
+	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
+	main.room.enter()
+	var camera: Camera3D = main.room.scene.camera
+	var screen: MeshInstance3D = main.room.scene.screen
+	var screen_center := camera.unproject_position(screen.global_position)
 	main.room._handle_click(screen_center)
 	assert(main.room.pc_menu_open and main.room._screen.mode == "pc_menu")
+	assert(camera.global_position.is_equal_approx(camera_position) and camera.fov < 30.0)
+	var surface_size := (screen.mesh as QuadMesh).size
+	var origin := camera.unproject_position(screen.to_global(Vector3(-surface_size.x, surface_size.y, 0) * 0.5))
+	var corner := camera.unproject_position(screen.to_global(Vector3(surface_size.x, -surface_size.y, 0) * 0.5))
+	assert((corner - origin).x > area.x * 0.70)
+	# El foco y el clic coinciden con cada fila dibujada en la pantalla física.
+	for index in main.room.PC_ACTIONS.size():
+		var center: Vector2 = main.room.ScreenDraw._row_rect(index).get_center() / main.room.ScreenDraw.SIZE
+		var local_pos := Vector3((center.x - 0.5) * surface_size.x, (0.5 - center.y) * surface_size.y, 0)
+		pointer.position = camera.unproject_position(screen.to_global(local_pos))
+		main.room._input(pointer)
+		assert(main.room._screen.pc_selected == index)
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	main.room._input(escape)
+	assert(not main.room.pc_menu_open and camera.fov == main.room._room_fov)
 	main._on_room_play("kb1")
 	assert(main.state == "title")
 	var controls = root.get_node("Controls")

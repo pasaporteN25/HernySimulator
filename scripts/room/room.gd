@@ -20,10 +20,26 @@ var _screen: Node2D
 var _puff: CPUParticles3D
 var _exhale: CPUParticles3D
 var _tween: Tween
-var _beer_tilt := 0.0
+var _pointer := Vector2(-1, -1)
+var _room_fov := 70.0
 var camera_yaw := 0.0
 var pc_menu_open := false
 var pc_selected := 0
+
+const EDGE_ZONE := 0.09
+const PAN_SPEED := 1.45
+const PC_FOV := 22.5
+
+# Cajas generosas para poder elegir los objetos pequeños a 384×216.
+const DESK_TARGETS := {
+	"music": [AABB(Vector3(-0.64, 0.80, -0.91), Vector3(0.16, 0.33, 0.22)),
+		AABB(Vector3(0.48, 0.80, -0.91), Vector3(0.16, 0.33, 0.22))],
+	"smoke": [AABB(Vector3(-0.59, 0.82, -0.33), Vector3(0.23, 0.09, 0.17)),
+		AABB(Vector3(-0.76, 0.80, -0.32), Vector3(0.16, 0.08, 0.22))],
+	"beer": [AABB(Vector3(0.58, 0.80, -0.29), Vector3(0.14, 0.21, 0.14))],
+	"pc": [AABB(Vector3(-0.47, 0.91, -1.03), Vector3(0.94, 0.62, 0.27)),
+		AABB(Vector3(0.61, 0.80, -1.02), Vector3(0.3, 0.50, 0.46))],
+}
 
 const PC_ACTIONS := ["sound", "exit", "play", "videos"]
 
@@ -31,6 +47,9 @@ func _ready() -> void:
 	scene = RoomScene.new()
 	add_child(scene)
 	scene.build()
+	_room_fov = scene.camera.fov
+	get_window().mouse_exited.connect(_forget_pointer)
+	get_window().focus_exited.connect(_forget_pointer)
 	_viewport = SubViewport.new()
 	_viewport.size = Vector2i(256, 144)
 	_viewport.disable_3d = true
@@ -109,13 +128,16 @@ func enter(result := "") -> void:
 		_tween.kill()
 	busy = false
 	fade = 0.0
-	_beer_tilt = 0.0
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	scene.camera.fov = _room_fov
+	_forget_pointer()
 	camera_yaw = 0.0
 	pc_menu_open = false
 	caption = Data.fmt(Data.game.room.lines[result]) if result != "" else Data.fmt(Data.game.room.intro)
 	Sound.music("room")
 
 func leave() -> void:
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	visible = false
 	scene.camera.current = false
 
@@ -135,10 +157,10 @@ func update(delta: float) -> void:
 	var minutes := fposmod(float(Data.game.room.clock_start_minutes) + time * 1440.0 / cycle, 1440.0)
 	var daylight := 0.5 + 0.5 * sin((minutes / 1440.0 - 0.25) * TAU)
 	scene.set_daylight(daylight)
-	scene.fan.rotation.y += delta * 5.0
+	scene.fan.tick(delta)
+	if not busy and not pc_menu_open:
+		_pan_at_edge(delta)
 	scene.update_arms()
-	if not busy:
-		_apply_camera_yaw()
 	scene.monitor_light.light_energy = 1.4 + sin(time * 7.0) * 0.05 + (0.3 if _screen.mode == "browser" else 0.0)
 	if busy or not pc_menu_open:
 		return
@@ -152,6 +174,9 @@ func update(delta: float) -> void:
 			_screen.pc_selected = pc_selected
 			Sound.play("blip")
 		elif Controls.confirm_pressed(source):
+			if _screen.pc_selected < 0:
+				_screen.pc_selected = pc_selected
+				return
 			_pc_action(PC_ACTIONS[pc_selected], source)
 			return
 
@@ -159,77 +184,121 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event is InputEventMouseMotion:
-		# El puntero rota el cuello, no desplaza la cámara. Los extremos recorren
-		# media vuelta y quedan limitados para que nunca se vea detrás del jugador.
-		var width := maxf(get_viewport().get_visible_rect().size.x, 1.0)
-		var fraction := clampf(event.position.x / width, 0.0, 1.0)
-		camera_yaw = lerpf(-PI * 0.5, PI * 0.5, fraction)
+		_pointer = event.position
 		if not busy:
-			_apply_camera_yaw()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not busy:
-		_handle_click(event.position)
+			_hover()
+	elif busy:
+		return
+	elif event is InputEventMouseButton and event.pressed:
+		_pointer = event.position
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_handle_click(_pointer)
+		elif event.button_index == MOUSE_BUTTON_RIGHT and pc_menu_open:
+			_close_pc()
+	elif pc_menu_open and event.is_action_pressed("ui_cancel"):
+		_close_pc()
+		get_viewport().set_input_as_handled()
+
+
+func _forget_pointer() -> void:
+	_pointer = Vector2(-1, -1)
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+func _pan_at_edge(delta: float) -> void:
+	var area := get_viewport().get_visible_rect()
+	if not area.has_point(_pointer):
+		return
+	var x := _pointer.x / area.size.x
+	var steer := smoothstep(0.0, EDGE_ZONE, EDGE_ZONE - x) - smoothstep(1.0 - EDGE_ZONE, 1.0, x)
+	if is_zero_approx(steer):
+		return
+	camera_yaw = clampf(camera_yaw + steer * PAN_SPEED * delta, -PI / 2.0, PI / 2.0)
+	_apply_camera_yaw()
+	_hover()
+
 
 func _apply_camera_yaw() -> void:
 	var origin: Vector3 = scene.camera_home.origin
 	var basis: Basis = Basis(Vector3.UP, camera_yaw) * scene.camera_home.basis
 	scene.camera.global_transform = Transform3D(basis, origin)
 
-func _handle_click(position: Vector2) -> void:
+
+func _desk_target(position: Vector2) -> String:
 	var origin: Vector3 = scene.camera.project_ray_origin(position)
-	var direction: Vector3 = scene.camera.project_ray_normal(position).normalized()
-	# La pantalla está en el plano z=-0.762 y mide 0.8×0.45 unidades.
-	if absf(direction.z) > 0.0001:
-		var distance: float = (-0.762 - origin.z) / direction.z
-		if distance > 0.0:
-			var point: Vector3 = origin + direction * distance
-			if absf(point.x) <= 0.40 and absf(point.y - 1.23) <= 0.225:
-				var sy: float = (0.5 - (point.y - 1.23) / 0.45) * 144.0
-				if pc_menu_open:
-					var index := clampi(int((sy - 34.0) / 25.0), 0, PC_ACTIONS.size() - 1)
-					pc_selected = index
-					_screen.pc_selected = index
-					_pc_action(PC_ACTIONS[index], "kb1")
-				else:
-					pc_menu_open = true
-					pc_selected = 0
-					_screen.pc_selected = 0
-					_screen.set_mode("pc_menu")
-				Sound.play("blip")
-				return
-	# Objetos del escritorio y parlantes: rayos contra esferas simples para no
-	# requerir colisionadores en cada pieza decorativa del cuarto.
-	var targets := [
-		{"name": "speaker", "center": Vector3(-0.56, 0.96, -0.80), "radius": 0.16},
-		{"name": "speaker", "center": Vector3(0.56, 0.96, -0.80), "radius": 0.16},
-		{"name": "cigarette", "center": Vector3(-0.47, 0.87, -0.25), "radius": 0.11},
-		{"name": "beer", "center": Vector3(0.65, 0.90, -0.22), "radius": 0.10},
-		{"name": "pc", "center": Vector3(0, 1.22, -0.91), "radius": 0.34},
-	]
+	var direction: Vector3 = scene.camera.project_ray_normal(position)
 	var nearest := INF
-	var hit := ""
-	for target: Dictionary in targets:
-		var offset: Vector3 = origin - target.center
-		var b := offset.dot(direction)
-		var c := offset.length_squared() - float(target.radius) * float(target.radius)
-		var discriminant := b * b - c
-		if discriminant < 0.0:
-			continue
-		var distance := -b - sqrt(discriminant)
-		if distance > 0.0 and distance < nearest:
-			nearest = distance
-			hit = str(target.name)
-	match hit:
-		"speaker":
-			Sound.set_music_on(not Sound.music_on)
-			Sound.play("blip")
-		"cigarette":
-			_do("smoke", "kb1")
-		"beer":
-			_do("beer", "kb1")
+	var target := ""
+	for id: String in DESK_TARGETS:
+		for bounds: AABB in DESK_TARGETS[id]:
+			var hit: Variant = bounds.intersects_ray(origin, direction)
+			if hit != null:
+				var distance := origin.distance_squared_to(hit)
+				if distance < nearest:
+					nearest = distance
+					target = id
+	return target
+
+
+# Convierte el puntero real al mismo espacio de píxeles que dibuja la PC.
+func _screen_pixel(position: Vector2) -> Vector2:
+	var screen: MeshInstance3D = scene.screen
+	var origin := screen.to_local(scene.camera.project_ray_origin(position))
+	var direction: Vector3 = screen.global_basis.inverse() * scene.camera.project_ray_normal(position)
+	var hit: Variant = Plane(Vector3.BACK, 0.0).intersects_ray(origin, direction)
+	if hit == null:
+		return Vector2(-1, -1)
+	var size := (screen.mesh as QuadMesh).size
+	return (Vector2(hit.x, -hit.y) / size + Vector2(0.5, 0.5)) * ScreenDraw.SIZE
+
+
+func _hover() -> void:
+	var active := false
+	if pc_menu_open:
+		var row := ScreenDraw.row_at(_screen_pixel(_pointer))
+		active = row >= 0
+		_screen.pc_selected = row
+		if active:
+			pc_selected = row
+	else:
+		active = _desk_target(_pointer) != ""
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if active else Input.CURSOR_ARROW)
+
+
+func _handle_click(position: Vector2) -> void:
+	if pc_menu_open:
+		var pixel := _screen_pixel(position)
+		var row := ScreenDraw.row_at(pixel)
+		if row >= 0:
+			_pc_action(PC_ACTIONS[row], "kb1")
+		elif not Rect2(Vector2.ZERO, ScreenDraw.SIZE).has_point(pixel):
+			_close_pc()
+		return
+	match _desk_target(position):
 		"pc":
 			pc_menu_open = true
 			pc_selected = 0
+			scene.camera.look_at(scene.screen.global_position)
+			scene.camera.fov = PC_FOV
 			_screen.set_mode("pc_menu")
+			_hover()
+			Sound.play("blip")
+		"music":
+			Sound.set_music_on(not Sound.music_on)
+			Sound.play("blip")
+		"smoke":
+			_do("smoke", "kb1")
+		"beer":
+			_do("beer", "kb1")
+
+
+func _close_pc() -> void:
+	pc_menu_open = false
+	scene.camera.fov = _room_fov
+	_apply_camera_yaw()
+	_screen.set_mode("desktop")
+	_hover()
+
 
 func _pc_action(id: String, source: String) -> void:
 	match id:
@@ -240,10 +309,10 @@ func _pc_action(id: String, source: String) -> void:
 		"exit":
 			get_tree().quit()
 		"play":
-			pc_menu_open = false
+			_close_pc()
 			_do("play", source)
 		"videos":
-			pc_menu_open = false
+			_close_pc()
 			_do("pc", source)
 
 func _do(id: String, source: String) -> void:
@@ -252,6 +321,7 @@ func _do(id: String, source: String) -> void:
 		Sound.play("hurt", 1.4)
 		return
 	busy = true
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	_tween = create_tween()
 	match id:
 		"smoke":
@@ -262,18 +332,25 @@ func _do(id: String, source: String) -> void:
 			_pc()
 		"play":
 			_play(source)
-	_tween.tween_callback(func() -> void: busy = false)
+	_tween.tween_callback(func() -> void:
+		busy = false
+		if visible:
+			_hover())
 
 func _line(id: String) -> String:
 	var lines: Array = Data.game.room.lines[id]
 	return Data.fmt(str(lines[mini(counts[id] - 1, lines.size() - 1)]))
+
+func _held_pose(home_pose: Transform3D) -> Transform3D:
+	return scene.camera.transform * scene.camera_home.affine_inverse() * home_pose
+
 
 func _smoke() -> void:
 	counts.smoke += 1
 	caption = _line("smoke")
 	scene.cigarette.get_node("Hand").visible = true
 	Sound.play("lighter")
-	_tween.tween_property(scene.cigarette, "transform", scene.cig_smoke, 0.6).set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(scene.cigarette, "transform", _held_pose(scene.cig_smoke), 0.6).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(Sound.play.bind("inhale"))
 	_tween.tween_method(_glow, 0.0, 1.0, 0.9)
 	_tween.tween_callback(func() -> void:
@@ -297,7 +374,7 @@ func _glow(amount: float) -> void:
 func _beer() -> void:
 	counts.beer += 1
 	caption = _line("beer")
-	var drink: Transform3D = scene.beer_drink
+	var drink := _held_pose(scene.beer_drink)
 	scene.beer.get_node("Hand").visible = true
 	var tilted := drink * Transform3D(Basis(Vector3.RIGHT, 0.85), Vector3.ZERO)
 	_tween.tween_property(scene.beer, "transform", drink, 0.55).set_trans(Tween.TRANS_SINE)
@@ -309,6 +386,7 @@ func _beer() -> void:
 	_tween.tween_callback(func() -> void: scene.beer.get_node("Hand").visible = false)
 
 func _pc() -> void:
+	var seated_view: Transform3D = scene.camera.global_transform
 	counts.pc += 1
 	caption = _line("pc")
 	var lean: Transform3D = scene.camera_home.interpolate_with(scene.camera_zoom, 0.92)
@@ -329,7 +407,7 @@ func _pc() -> void:
 		_tween.tween_interval(0.22)
 	_tween.tween_interval(1.5)
 	_tween.tween_callback(_screen.set_mode.bind("desktop"))
-	_tween.tween_property(scene.camera, "global_transform", scene.camera_home, 0.9).set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(scene.camera, "global_transform", seated_view, 0.9).set_trans(Tween.TRANS_SINE)
 
 func _play(source: String) -> void:
 	caption = Data.fmt(Data.game.room.lines.play)
