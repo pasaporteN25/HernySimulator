@@ -33,6 +33,23 @@ godot --headless --path . --import
 - A 22 px conviene retocar a mano ojos, boca, pelo, anteojos o barba: eso es lo que hace reconocible a alguien.
 - También se puede dibujar `head.png` directamente: hasta 24×24, fondo transparente, contorno oscuro `#160E1E`.
 
+## Probar otro recorte de HERNY sin perder el actual
+
+La foto original debe quedarse en `originals/` de tu máquina, carpeta ignorada por git.
+Preferentemente usá un PNG con el fondo ya transparente: la máscara ovalada de una foto
+con fondo puede dejar el halo que se quiere sacar. En Windows, desde la raíz del proyecto:
+
+```bash
+python tools/photo_to_head.py originals/herny-sin-fondo.png hero1 --output assets/characters/hero1/head_recut.png
+godot --headless --path . --import
+```
+
+Si hace falta, agregá `--box x,y,ancho,alto` o `--flip`. El comando no sobrescribe ningún
+archivo existente. La vista ampliada queda en `build/`. El juego usa `head_recut.png` si
+existe y, si no, vuelve a `head.png`. Revisá el parecido y el contorno en el juego antes
+de compartir únicamente el PNG derivado; la foto original nunca va al repositorio. Para
+probar otra variante, guardala primero con otro nombre y conservá ambas versiones.
+
 ## Opción completa: cuerpo entero
 
 `assets/characters/<id>/sheet.png`, 240×288 px, cuadros de **40×48**, pies en el borde inferior,

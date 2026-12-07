@@ -16,7 +16,7 @@ static func _find(paths: Array) -> Texture2D:
 	return null
 
 static func head(id: String) -> Texture2D:
-	return _find(["res://assets/characters/%s/head.png" % id, "res://assets/gen/heads/%s.png" % id])
+	return _find(["res://assets/characters/%s/head_recut.png" % id, "res://assets/characters/%s/head.png" % id, "res://assets/gen/heads/%s.png" % id])
 
 static func draw(ci: CanvasItem, game: Dictionary, id: String, anim: String, t: float,
 		facing: int, origin := Vector2.ZERO, tint := Color.WHITE, scale := 1) -> void:
@@ -35,7 +35,7 @@ static func draw(ci: CanvasItem, game: Dictionary, id: String, anim: String, t: 
 		Rect2(frame * fw, int(info.row) * fh, fw, fh), tint)
 	# Una hoja propia ya trae la cabeza, salvo que además exista head.png.
 	var own_head := "res://assets/characters/%s/head.png" % id
-	if _textures.get(custom) == null or ResourceLoader.exists(own_head):
+	if _textures.get(custom) == null or ResourceLoader.exists(own_head) or ResourceLoader.exists("res://assets/characters/%s/head_recut.png" % id):
 		var face := head(id)
 		if face != null:
 			var neck: Array = info.neck[frame]

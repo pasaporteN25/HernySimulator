@@ -68,6 +68,8 @@ El primer jefe es el colectivo (`boss_bus`, "EL 549 DE {boss_bus}"; dibujo en `s
 
 ### E. Mejorar el recorte de las caras (Codex)
 Las caras están bastante bien, pero el recorte se puede mejorar: máscara de la cabeza sin fondo (rembg), mejor encuadre y retoque a mano de ojos, boca, pelo y barba a 22–24 px (ver `docs/ASSETS.md`).
+Lucas pidió priorizar `hero1`: su recorte actual tiene un halo de fondo. Hay preparado un `head_recut.png` opcional y una guía en `docs/ASSETS.md`; falta la foto original para generar y revisar el recorte, sin reemplazar `head.png`.
+
 Las más flojas: `pako_fiesta` (foto movida y con luz rosada), `jony_cama`, `jony_espejo`, `hero1_joven`. Herramienta: `tools/photo_to_head.py`; las fotos originales solo están en la máquina de Lucas (`originals/`): pedirlas si hacen falta.
 
 ### F. Reemplazar personajes por nuevos amigos (más adelante)

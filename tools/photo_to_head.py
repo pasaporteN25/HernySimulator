@@ -8,6 +8,7 @@ Si la foto ya es un PNG con fondo transparente se respeta; si no, se recorta con
 La cara tiene que mirar a la derecha (usar --flip si mira a la izquierda).
 """
 import argparse
+import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
@@ -48,6 +49,7 @@ def main():
     ap.add_argument("--height", type=int, default=22, help="alto final en píxeles (18-24)")
     ap.add_argument("--colors", type=int, default=24)
     ap.add_argument("--flip", action="store_true")
+    ap.add_argument("--output", help="archivo de salida; por defecto head.png. Nunca sobrescribe un archivo existente")
     args = ap.parse_args()
     src = ImageOps.exif_transpose(Image.open(args.photo)).convert("RGBA")
     if args.box:
@@ -56,13 +58,19 @@ def main():
     elif src.getchannel("A").getextrema()[0] < 255:
         src = src.crop(src.getchannel("A").getbbox())
     head = convert(src, args.height, args.colors, args.flip)
-    dest = ROOT / "assets" / "characters" / args.character
-    dest.mkdir(parents=True, exist_ok=True)
-    head.save(dest / "head.png")
-    preview = ROOT / "build" / f"preview_{args.character}.png"
-    preview.parent.mkdir(exist_ok=True)
-    head.resize((head.width * 10, head.height * 10), Image.NEAREST).save(preview)
-    print("cabeza guardada en", dest / "head.png")
+    dest = Path(args.output) if args.output else ROOT / "assets" / "characters" / args.character / "head.png"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with dest.open("xb") as output:
+            head.save(output, format="PNG")
+    except FileExistsError:
+        ap.error(f"Ya existe {dest}; elegí otra salida para no sobrescribir el arte propio")
+    preview_dir = ROOT / "build"
+    preview_dir.mkdir(exist_ok=True)
+    with tempfile.NamedTemporaryFile(prefix=f"preview_{args.character}_", suffix=".png", dir=preview_dir, delete=False) as output:
+        preview = Path(output.name)
+        head.resize((head.width * 10, head.height * 10), Image.Resampling.NEAREST).save(output, format="PNG")
+    print("cabeza guardada en", dest)
     print("vista ampliada en", preview)
     print("después: godot --headless --path . --import   (o ./tools/build.sh)")
 
