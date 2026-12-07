@@ -418,6 +418,8 @@ func build() -> void:
 	_rounded(beer, "CanOpening", Vector3(0, 0.186, -0.019), Vector3(0.029, 0.002, 0.021), black)
 	_rounded(beer, "CanTab", Vector3(0, 0.188, 0.007), Vector3(0.020, 0.004, 0.033), cream)
 	var skin := _material(Color("c88e70"))
+	var skin_shadow := _material(Color("a86b55"))
+	var nail := _material(Color("e4b3a0"))
 	var sleeve := _material(Color("415d76"))
 	var sleeve_cuff := _material(Color("30455d"))
 	var beer_hand := Node3D.new()
@@ -429,6 +431,11 @@ func build() -> void:
 		var y := 0.046 + i * 0.018
 		var finger := _rounded(beer_hand, "Finger", Vector3(0.014, y, 0.050), Vector3(0.076 - absf(i - 1.5) * 0.013, 0.019, 0.028), skin)
 		finger.rotation.y = -0.27
+		# Cada dedo se curva alrededor de la lata; punta y uña separan la silueta.
+		var tip := _rounded(beer_hand, "FingerTip", Vector3(-0.018, y, 0.041), Vector3(0.024, 0.017, 0.024), skin)
+		tip.rotation.y = -0.55
+		_rounded(beer_hand, "Nail", Vector3(-0.022, y + 0.001, 0.051), Vector3(0.012, 0.010, 0.004), nail)
+		_rounded(beer_hand, "Knuckle", Vector3(0.046, y, 0.056), Vector3(0.019, 0.016, 0.010), skin_shadow)
 	beer_wrist = Marker3D.new()
 	beer_wrist.name = "Wrist"
 	beer_wrist.position = Vector3(0.068, 0.036, 0.059)
@@ -454,6 +461,8 @@ func build() -> void:
 	_rounded(cig_hand, "Palm", Vector3(0.034, -0.032, 0.020), Vector3(0.069, 0.071, 0.054), skin).rotation.z = -0.35
 	for z in [-0.013, 0.013]:
 		_rounded(cig_hand, "PinchingFinger", Vector3(0.011, 0.003, z), Vector3(0.019, 0.061, 0.019), skin).rotation.z = 0.37
+		_rounded(cig_hand, "FingerTip", Vector3(-0.002, 0.028, z), Vector3(0.018, 0.020, 0.019), skin)
+		_rounded(cig_hand, "Nail", Vector3(-0.002, 0.031, z + 0.009), Vector3(0.010, 0.012, 0.003), nail)
 	for x in [0.035, 0.052]:
 		_rounded(cig_hand, "CurledFinger", Vector3(x, -0.020, 0.037), Vector3(0.020, 0.048, 0.024), skin).rotation.z = -0.35
 	_rounded(cig_hand, "Thumb", Vector3(0.016, -0.022, 0.044), Vector3(0.022, 0.044, 0.022), skin).rotation.z = 0.59

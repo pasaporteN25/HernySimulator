@@ -33,8 +33,28 @@ func verify() -> void:
 	main.record_pending.pop_front()
 	main._next_record()
 	assert(main.state == "room")
-	main._show_records()
-	assert(main.state == "records")
+	assert(not "records" in main.room.ACTIONS)
+	var menu_controls = root.get_node("Controls")
+	menu_controls._prev = {}
+	menu_controls._now = {"kb1": {"left": true}}
+	main.room.update(0.0)
+	assert(main.room.menu_side == -1)
+	menu_controls._now = {"kb1": {"right": true}}
+	main.room.update(0.0)
+	assert(main.room.menu_side == 1)
+	menu_controls._now = {}
+	main._on_room_play("kb1")
+	assert(main.state == "title")
+	var controls = root.get_node("Controls")
+	controls._prev = {}
+	controls._now = {"kb1": {"down": true}}
+	main._title_input()
+	assert(main.title_sel == 1)
+	controls._now = {"kb1": {"fire": true}}
+	main._title_input()
+	assert(main.state == "records" and main.records_from == "title")
+	controls._now = {}
+	controls._prev = {}
 	# La derrota solo ofrece guardar si el último jefe estaba activo.
 	main.session.players = [{"source": "kb1", "score": 1200, "kills": 0}]
 	main.start_world()

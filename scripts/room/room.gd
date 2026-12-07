@@ -3,15 +3,15 @@ extends Node3D
 ## La parte visual (geometría, luces, texturas) vive en room_scene.gd; acá van el menú y las animaciones.
 
 signal play_requested(source: String)
-signal records_requested
 
 const RoomScene := preload("res://scripts/room/room_scene.gd")
 const ScreenDraw := preload("res://scripts/room/screen_draw.gd")
-const ACTIONS := ["smoke", "beer", "pc", "music", "records", "play"]
+const ACTIONS := ["smoke", "beer", "pc", "music", "play"]
 const MAX_PER_ACTION := 12  # después de esto el cuarto se queja y no deja seguir
 
 var scene: Node3D
 var selected := 0
+var menu_side := 1
 var busy := false
 var caption := ""
 var fade := 0.0
@@ -119,9 +119,7 @@ func leave() -> void:
 func labels() -> Array:
 	var out: Array = []
 	for id: String in ACTIONS:
-		if id == "records":
-			out.append(Data.game.records.menu)
-		elif id == "music":
+		if id == "music":
 			out.append("%s: %s" % [Data.game.pause.music, Data.game.pause.on if Sound.music_on else Data.game.pause.off])
 		else:
 			out.append(Data.fmt(str(Data.game.room.actions[id]).replace("{title}", Data.game.title)))
@@ -159,14 +157,17 @@ func update(delta: float) -> void:
 		elif Controls.pressed(source, "down"):
 			selected = posmod(selected + 1, ACTIONS.size())
 			Sound.play("blip")
+		elif Controls.pressed(source, "left"):
+			menu_side = -1
+			Sound.play("blip")
+		elif Controls.pressed(source, "right"):
+			menu_side = 1
+			Sound.play("blip")
 		elif Controls.confirm_pressed(source):
 			_do(ACTIONS[selected], source)
 			return
 
 func _do(id: String, source: String) -> void:
-	if id == "records":
-		records_requested.emit()
-		return
 	if id == "music":
 		Sound.set_music_on(not Sound.music_on)
 		Sound.play("blip")

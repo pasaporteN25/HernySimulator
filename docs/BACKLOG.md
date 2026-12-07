@@ -41,7 +41,7 @@ Si una tarea mezcla ambos, la lógica la hace Claude y deja ganchos claros (nomb
 - Outfits por foto en `tools/gen_art.py` (`hero_*`, `pako_*`, `jony_*`, `boss_jony`).
 - Baile de la victoria de HERNY: `assets/characters/hero1/dance.png` (12 cuadros 40×48) usado en el festejo (`CharSkin.dance`). Herramienta: `tools/video_to_dance.py`.
 - Menú de pausa en HERNANSLUG: seguir, música sí/no (se recuerda en `user://settings.cfg`) y **volver a HERNAN SIMULATOR** (el cuarto 3D). Textos en `data/game.json` → `pause`. Prueba: `godot --headless --path . --fixed-fps 60 -- --bot=1 --pausetest --max-time=150` debe imprimir `PAUSETEST OK`.
-- Guardar partida: **no hace falta por ahora**. El top 5 guarda puntajes locales al ganar o al terminar frente al jefe final.
+- Guardar partida: **no hace falta por ahora**. El top 5 de HERNANSLUG guarda puntajes locales al ganar o al terminar frente al jefe final; se consulta desde su pantalla de título.
 - El cuarto tiene ciclo de diez minutos con reloj sincronizado e iluminación gradual; se redondearon manos y mangas. Se detallaron armas, granada y lanzamiento, y el último tramo tiene música propia. Falta revisión visual y auditiva de Lucas en Windows.
 - El cuarto ofrece música sí/no y nuevas animaciones de fumar y beber; chori redibujado, bonus de Alemania y entrada del jefe final en moto. Falta revisión de Lucas y probar el ejecutable de Windows.
 - Avances visuales de A y D: cuarto con escritorio, parlantes, ventana y objetos más detallados; monitor con paisaje nocturno y reflejo sutil; 549 redibujado con puertas animadas, franjas, ventanillas y frente. Las teclas y luces del cuarto usan MultiMesh para reducir llamadas. El cuarto suma repisa, taza, cuaderno y aspas de ventilador orientadas sobre su eje; las franjas del 549 son más legibles y el festejo tiene luces, guirnaldas, torta detallada, sombras y movimiento adicional. El baile original sigue cortado a las rodillas. La entrega prevista es el ejecutable de Windows; falta probarlo y pulir según devolución de Lucas.
@@ -51,9 +51,9 @@ Si una tarea mezcla ambos, la lógica la hace Claude y deja ganchos claros (nomb
 ### A. Pulir el cuarto 3D (Codex) — prioridad alta
 El cuarto de HERNY (menú en primera persona) puede verse mucho mejor: modelos más detallados, iluminación, materiales, la PC, la cerveza, el cigarrillo, la ventana, ambiente nocturno. Ver `docs/PIXEL_3D.md` por la investigación de estilo. Mantener GL Compatibility y el estilo pixelado; la entrega web queda para más adelante.
 
-### B. Cámara con mouse e interacción por clic — descartado para esta entrega
+### B. Menú compacto del cuarto
 
-Lucas aprobó el menú actual con teclado y joystick. No hace falta agregar mouse ni clics.
+Lucas eligió el menú compacto: muestra dos opciones y se puede mover a izquierda o derecha para dejar la ventana libre. Se conserva el control con teclado y joystick.
 
 ### C. Opciones de solo diálogo en el cuarto — opcional
 

@@ -228,19 +228,47 @@ func _draw_arm() -> void:
 		draw_rect(Rect2(8, -4, 12, 6), Color("16101e"))
 		draw_rect(Rect2(9, -3, 10, 4), Color("3c6bd8"))
 	else:
-		var length: int = {"pistola": 6, "metralla": 11, "escopeta": 12, "canita": 13}[weapon]
-		var body := Color("c0423a") if weapon == "canita" else Color("8f93a6")
-		draw_rect(Rect2(7, -4, length + 2, 5 if weapon != "canita" else 7), Color("16101e"))
-		draw_rect(Rect2(8, -3, length, 3 if weapon != "canita" else 5), body)
-		draw_rect(Rect2(9, -3, maxi(length - 2, 2), 1), Color("c9d0d4") if weapon != "canita" else Color("f08c60"))
-		draw_rect(Rect2(9, 1, 3, 4), Color("34313d"))
-		if weapon == "metralla":
-			draw_rect(Rect2(12, 0, 3, 4), Color("4b4d5c"))
-		elif weapon == "escopeta":
-			draw_rect(Rect2(12, -1, 6, 2), Color("77523a"))
-		elif weapon == "canita":
-			draw_rect(Rect2(14, -4, 2, 7), Color("f1bf50"))
+		# Ajustar el cañón dibujado al origen real del proyectil, sin cambiar su colisión.
+		var barrel_end: float = {"pistola": 15.0, "metralla": 22.0, "escopeta": 22.0, "canita": 23.0}[weapon]
+		draw_set_transform(shoulder(), angle, Vector2(15.0 / barrel_end, facing))
+		# Siluetas distintas: corredera, cargador, bomba y tubo lanzacohetes.
+		var ink := Color("16101e")
+		var metal := Color("6b7077")
+		var shine := Color("b2b4ac")
+		var muzzle_x := 15.0
+		match weapon:
+			"pistola":
+				draw_rect(Rect2(7, -5, 9, 5), ink)
+				draw_rect(Rect2(8, -4, 7, 3), metal)
+				draw_rect(Rect2(9, -4, 5, 1), shine)
+				draw_colored_polygon(PackedVector2Array([Vector2(8, -1), Vector2(12, -1), Vector2(11, 5), Vector2(8, 5)]), ink)
+				draw_rect(Rect2(9, 0, 2, 4), Color("725343"))
+			"metralla":
+				draw_rect(Rect2(5, -5, 14, 6), ink)
+				draw_rect(Rect2(6, -4, 12, 4), metal)
+				draw_rect(Rect2(6, -4, 11, 1), shine)
+				draw_rect(Rect2(17, -3, 5, 2), ink)
+				draw_rect(Rect2(10, 1, 4, 6), ink)
+				draw_rect(Rect2(11, 1, 2, 4), Color("4b4d5c"))
+				draw_rect(Rect2(6, -7, 4, 2), ink)
+				muzzle_x = 22.0
+			"escopeta":
+				draw_rect(Rect2(4, -4, 18, 4), ink)
+				draw_rect(Rect2(6, -3, 15, 2), metal)
+				draw_rect(Rect2(7, -3, 13, 1), shine)
+				draw_rect(Rect2(4, -1, 7, 3), Color("6c4933"))
+				draw_rect(Rect2(13, -1, 6, 2), Color("9c6a43"))
+				muzzle_x = 22.0
+			"canita":
+				draw_rect(Rect2(5, -7, 18, 10), ink)
+				draw_rect(Rect2(6, -6, 16, 8), Color("a83b35"))
+				draw_rect(Rect2(7, -6, 12, 2), Color("ee8b61"))
+				draw_rect(Rect2(19, -6, 3, 8), Color("e2b454"))
+				draw_rect(Rect2(9, 2, 4, 4), ink)
+				draw_rect(Rect2(10, 2, 2, 3), metal)
+				muzzle_x = 23.0
 		if cooldown > float(WEAPONS[weapon].cooldown) - 0.05:
-			draw_circle(Vector2(11 + length, -1), 4.0, Color("ffe066"))
-			draw_circle(Vector2(11 + length, -1), 2.0, Color.WHITE)
+			var flare := PackedVector2Array([Vector2(muzzle_x, -3), Vector2(muzzle_x + 6, -5), Vector2(muzzle_x + 4, -1), Vector2(muzzle_x + 7, 1), Vector2(muzzle_x, 1)])
+			draw_colored_polygon(flare, Color("ffb348"))
+			draw_rect(Rect2(muzzle_x, -2, 4, 2), Color("fff6c0"))
 	draw_set_transform(Vector2.ZERO)

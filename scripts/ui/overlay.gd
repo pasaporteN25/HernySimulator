@@ -78,17 +78,20 @@ func _room() -> void:
 	var width := 0
 	for row: String in rows:
 		width = maxi(width, Txt.width(row))
+	# Dos opciones visibles; izquierda/derecha mueve el panel entre los bordes.
 	var top := 22.0
-	if not room.busy:  # mientras hace algo, la lista se esconde y deja ver la escena
-		draw_rect(Rect2(4, top - 4, width + 26, rows.size() * 13 + 6), Color(0.05, 0.02, 0.1, 0.88))
-		draw_rect(Rect2(4, top - 4, width + 26, rows.size() * 13 + 6), Color("75637c"), false)
-		for i in rows.size():
-			var chosen: bool = i == room.selected
-			if chosen:
-				draw_rect(Rect2(6, top - 1 + i * 13, width + 22, 11), Color(0.36, 0.26, 0.19, 0.8))
-			Txt.draw(self, rows[i], Vector2(22, top + i * 13), YELLOW if chosen else Color.WHITE)
-			if chosen and _blink(3.0):
-				Txt.draw(self, ">", Vector2(10, top + i * 13), YELLOW)
+	var panel_x := 380.0 - float(width + 26) if room.menu_side > 0 else 4.0
+	if not room.busy:
+		draw_rect(Rect2(panel_x, top - 4, width + 26, 43), Color(0.05, 0.02, 0.1, 0.86))
+		draw_rect(Rect2(panel_x, top - 4, width + 26, 43), Color("75637c"), false)
+		for row in 2:
+			var index: int = posmod(room.selected + row, rows.size())
+			if row == 0:
+				draw_rect(Rect2(panel_x + 2, top - 1, width + 22, 11), Color(0.36, 0.26, 0.19, 0.8))
+			Txt.draw(self, rows[index], Vector2(panel_x + 18, top + row * 13), YELLOW if row == 0 else Color.WHITE)
+			if row == 0:
+				Txt.draw(self, ">", Vector2(panel_x + 6, top), YELLOW)
+		Txt.draw(self, Data.game.room.menu_hint, Vector2(panel_x + 6, top + 27), SKY)
 	draw_rect(Rect2(0, 200, 384, 16), Color(0.05, 0.02, 0.1, 0.78))
 	Txt.draw(self, room.caption, Vector2(192, 204), Color.WHITE, 1, 1)
 	if room.fade > 0.0:
@@ -141,8 +144,12 @@ func _title() -> void:
 	Txt.draw(self, Data.fmt(Data.game.subtitle), Vector2(192, 54), RED, 2, 1)
 	CharSkin.draw(self, Data.game, "hero1", "run", main.total_time, 1, Vector2(42, 132), Color.WHITE, 2)
 	CharSkin.draw(self, Data.game, "hero2", "run", main.total_time + 0.2, -1, Vector2(342, 132), Color.WHITE, 2)
-	if _blink():
-		Txt.draw(self, "APRETÁ DISPARO PARA JUGAR", Vector2(192, 98), Color.WHITE, 1, 1)
+	var items := [Data.game.records.start, Data.game.records.menu]
+	for i in items.size():
+		var chosen: bool = i == main.title_sel
+		Txt.draw(self, items[i], Vector2(192, 98 + i * 13), YELLOW if chosen else Color.WHITE, 1, 1)
+		if chosen:
+			Txt.draw(self, ">", Vector2(128, 98 + i * 13), YELLOW)
 	_controls(140)
 
 func _controls(y: float) -> void:

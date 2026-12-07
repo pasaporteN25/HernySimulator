@@ -72,6 +72,7 @@
 
   "records": {
     "menu": "VER RÉCORDS",
+    "start": "JUGAR",
     "title": "TOP 5 RÉCORDS",
     "empty": "TODAVÍA NO HAY RÉCORDS",
     "back": "DISPARO PARA VOLVER",
@@ -84,6 +85,7 @@
 
   "room": {
     "header": "EL CUARTO DE {hero1} · {clock}",
+    "menu_hint": "↑↓ ELEGIR · ←→ MOVER",
     "clock_start_minutes": 197,
     "day_cycle_seconds": 600,
     "intro": "SÁBADO A LA NOCHE. ¿QUÉ HACEMOS?",

@@ -25,6 +25,7 @@ var record_return := ""
 var record_error := false
 var records_from := "room"
 var final_boss_loss := false
+var title_sel := 0
 var pause_sel := 0  # opción elegida en el menú de pausa
 const PAUSE_ITEMS := 3  # seguir · música · volver al cuarto
 
@@ -40,7 +41,6 @@ func _ready() -> void:
 		room = Room.new()
 		add_child(room)
 		room.play_requested.connect(_on_room_play)
-		room.records_requested.connect(_show_records)
 	reset()
 	if options.has("bot"):
 		bot = Bot.new()
@@ -74,7 +74,9 @@ func reset(result := "") -> void:
 func _on_room_play(source: String) -> void:
 	room.leave()
 	session.players.append({"source": source, "score": 0, "kills": 0})
-	go("story")
+	title_sel = 0
+	go("title")
+	Sound.music("title")
 
 func go(new_state: String) -> void:
 	if new_state == "pause":
@@ -158,8 +160,7 @@ func _physics_process(delta: float) -> void:
 		"room":
 			room.update(delta)
 		"title":
-			if _try_join():
-				go("story")
+			_title_input()
 		"story":
 			if not _try_join() and state_time > 0.8 and _joined_confirm():
 				if state_time < overlay.story_duration():
@@ -207,6 +208,22 @@ func _physics_process(delta: float) -> void:
 			if state_time > 0.3:
 				_record_input()
 	overlay.queue_redraw()
+
+func _title_input() -> void:
+	for source: String in Controls.sources():
+		if Controls.pressed(source, "up") or Controls.pressed(source, "down"):
+			title_sel = 1 - title_sel
+			Sound.play("blip")
+			return
+		if Controls.confirm_pressed(source):
+			if title_sel == 1:
+				_show_records()
+			else:
+				if session.players.is_empty():
+					session.players.append({"source": source, "score": 0, "kills": 0})
+				go("story")
+			return
+
 
 func _show_records() -> void:
 	records_from = state
