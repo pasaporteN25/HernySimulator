@@ -61,22 +61,49 @@ func verify() -> void:
 		var pointer_target: Vector2 = room_camera.unproject_position(main.room.scene.to_global(sample.point))
 		assert(main.room._desk_target(pointer_target) == sample.action)
 	var pointer := InputEventMouseMotion.new()
-	# El cursor visible controla toda la mirada; la silla no se traslada.
+	# Mover el cursor apunta; arrastrar con botón derecho controla la mirada.
 	var area: Vector2 = main.room.get_viewport().get_visible_rect().size
 	pointer.position = area * Vector2(0.75, 0.50)
 	main.room._input(pointer)
-	assert(is_equal_approx(main.room.camera_yaw, PI * 0.25))
-	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
-	pointer.position.x = area.x * 0.25
-	main.room._input(pointer)
-	assert(is_equal_approx(main.room.camera_yaw, -PI * 0.25))
-	pointer.position.x = area.x * 0.5
-	main.room._input(pointer)
 	assert(is_zero_approx(main.room.camera_yaw))
+	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
+	var look_start := InputEventMouseButton.new()
+	look_start.button_index = MOUSE_BUTTON_RIGHT
+	look_start.pressed = true
+	main.room._input(look_start)
+	pointer.relative = Vector2(50, 0)
+	main.room._input(pointer)
+	assert(is_equal_approx(main.room.camera_yaw, -50.0 * main.room.LOOK_SENSITIVITY))
+	var look_stop := InputEventMouseButton.new()
+	look_stop.button_index = MOUSE_BUTTON_RIGHT
+	look_stop.pressed = false
+	main.room._input(look_stop)
+	pointer.relative = Vector2(200, 0)
+	main.room._input(pointer)
+	assert(is_equal_approx(main.room.camera_yaw, -50.0 * main.room.LOOK_SENSITIVITY))
+	look_start.position = pointer.position
+	main.room._input(look_start)
+	pointer.relative = Vector2(1000, 0)
+	main.room._input(pointer)
+	assert(is_equal_approx(main.room.camera_yaw, -PI * 0.5))
+	look_stop.pressed = false
+	main.room._input(look_stop)
 	assert(main.room.scene.camera.global_position.is_equal_approx(camera_position))
 	main.room.enter()
 	assert(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
 	var camera: Camera3D = main.room.scene.camera
+	var beer_target := camera.unproject_position(main.room.scene.to_global(Vector3(0.65, 0.90, -0.22)))
+	pointer.position = beer_target
+	pointer.relative = Vector2.ZERO
+	main.room._input(pointer)
+	assert(is_zero_approx(main.room.camera_yaw))
+	var beer_click := InputEventMouseButton.new()
+	beer_click.button_index = MOUSE_BUTTON_LEFT
+	beer_click.pressed = true
+	beer_click.position = beer_target
+	main.room._input(beer_click)
+	assert(main.room.counts.beer == 1 and main.room.busy)
+	main.room.enter()
 	var screen: MeshInstance3D = main.room.scene.screen
 	var screen_center := camera.unproject_position(screen.global_position)
 	main.room._handle_click(screen_center)

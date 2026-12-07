@@ -21,12 +21,14 @@ var _puff: CPUParticles3D
 var _exhale: CPUParticles3D
 var _tween: Tween
 var _pointer := Vector2(-1, -1)
+var _look_dragging := false
 var _room_fov := 70.0
 var camera_yaw := 0.0
 var pc_menu_open := false
 var pc_selected := 0
 
 const PC_FOV := 33.0
+const LOOK_SENSITIVITY := 0.0082
 
 # Cajas generosas para poder elegir los objetos pequeños a 384×216.
 const DESK_TARGETS := {
@@ -127,6 +129,7 @@ func enter(result := "") -> void:
 	busy = false
 	fade = 0.0
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_look_dragging = false
 	scene.camera.fov = _room_fov
 	_forget_pointer()
 	camera_yaw = 0.0
@@ -181,20 +184,27 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		_pointer = event.position
+		if not busy and _look_dragging and not pc_menu_open:
+			camera_yaw = clampf(camera_yaw - event.relative.x * LOOK_SENSITIVITY, -PI * 0.5, PI * 0.5)
+			_apply_camera_yaw()
 		if not busy:
-			if not pc_menu_open:
-				var width := maxf(get_viewport().get_visible_rect().size.x, 1.0)
-				camera_yaw = lerpf(-PI * 0.5, PI * 0.5, clampf(_pointer.x / width, 0.0, 1.0))
-				_apply_camera_yaw()
 			_hover()
+	elif event is InputEventMouseButton:
+		_pointer = event.position
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			if pc_menu_open and event.pressed:
+				_close_pc()
+			elif not busy:
+				_look_dragging = event.pressed
+				Input.set_default_cursor_shape(Input.CURSOR_MOVE if _look_dragging else Input.CURSOR_ARROW)
+				if not _look_dragging:
+					_hover()
+		elif busy:
+			return
+		elif event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_handle_click(_pointer)
 	elif busy:
 		return
-	elif event is InputEventMouseButton and event.pressed:
-		_pointer = event.position
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			_handle_click(_pointer)
-		elif event.button_index == MOUSE_BUTTON_RIGHT and pc_menu_open:
-			_close_pc()
 	elif pc_menu_open and event.is_action_pressed("ui_cancel"):
 		_close_pc()
 		get_viewport().set_input_as_handled()
@@ -202,6 +212,7 @@ func _input(event: InputEvent) -> void:
 
 func _forget_pointer() -> void:
 	_pointer = Vector2(-1, -1)
+	_look_dragging = false
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 

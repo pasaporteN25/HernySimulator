@@ -29,17 +29,9 @@ func _draw() -> void:
 			_hud()
 		"pause":
 			_hud()
-			_shade(0.6)
 			var menu: Dictionary = Data.game.pause
-			Txt.draw(self, menu.title, Vector2(192, 18), YELLOW, 3, 1)
-			var items := [menu.resume, "%s: %s" % [menu.music, menu.on if Sound.music_on else menu.off], menu.back]
-			for i in items.size():
-				var chosen: bool = i == main.pause_sel
-				Txt.draw(self, items[i], Vector2(192, 58 + i * 14), YELLOW if chosen else Color.WHITE, 1, 1)
-				if chosen and _blink(3.0):
-					Txt.draw(self, ">", Vector2(192 - Txt.width(items[i]) / 2 - 12, 58 + i * 14), YELLOW)
-			_controls(112)
-			Txt.draw(self, menu.hint, Vector2(192, 180), Color.WHITE, 1, 1)
+			_shade(0.84)
+			_menu_screen(menu.title, [menu.resume, "%s: %s" % [menu.music, menu.on if Sound.music_on else menu.off], menu.back], main.pause_sel)
 		"gameover":
 			_hud()
 			_shade(0.75)
@@ -107,15 +99,28 @@ func _title() -> void:
 	draw_texture(STREET_TEX, Vector2(-roundf(scroll), 0))
 	_shade(0.45)
 	var bob := roundf(sin(main.total_time * 2.0) * 2.0)
-	Txt.draw(self, Data.fmt(Data.game.title), Vector2(192, 14 + bob), YELLOW, 4, 1)
-	Txt.draw(self, Data.fmt(Data.game.subtitle), Vector2(192, 54), RED, 2, 1)
 	CharSkin.draw(self, Data.game, "hero1", "run", main.total_time, 1, Vector2(28, 139), Color.WHITE)
 	CharSkin.draw(self, Data.game, "hero2", "run", main.total_time + 0.2, -1, Vector2(356, 139), Color.WHITE)
-	var play_panel := Rect2(22, 66, 136, 68)
-	draw_rect(play_panel, Color(0.05, 0.02, 0.1, 0.86))
-	draw_rect(play_panel, Color("75637c"), false)
-	Txt.draw(self, Data.game.records.start, Vector2(91, 91), YELLOW, 2, 1)
+	_menu_screen(Data.fmt(Data.game.subtitle), [Data.game.records.start], 0, 14 + bob)
 	Txt.draw(self, "DISPARO PARA JUGAR", Vector2(90, 116), Color.WHITE, 1, 1)
+
+func _menu_screen(subtitle: String, actions: Array, selected: int, title_y := 14.0) -> void:
+	Txt.draw(self, Data.fmt(Data.game.title), Vector2(192, title_y), YELLOW, 4, 1)
+	Txt.draw(self, Data.fmt(subtitle), Vector2(192, 54), RED, 2, 1)
+	var play_panel := Rect2(22, 66, 136, 68)
+	draw_rect(play_panel, Color(0.05, 0.02, 0.1, 0.9))
+	draw_rect(play_panel, Color("75637c"), false)
+	for i in actions.size():
+		var chosen: bool = i == selected
+		var y := 83 + i * 15
+		var label: String = actions[i]
+		Txt.draw(self, label, Vector2(91, y), YELLOW if chosen else Color.WHITE, 1, 1)
+		if chosen and _blink(3.0):
+			Txt.draw(self, ">", Vector2(91 - Txt.width(label) / 2 - 11, y), YELLOW)
+	_scores_panel()
+	_controls(140)
+
+func _scores_panel() -> void:
 	var score_panel := Rect2(166, 66, 196, 68)
 	draw_rect(score_panel, Color(0.05, 0.02, 0.1, 0.88))
 	draw_rect(score_panel, Color("75637c"), false)
@@ -129,7 +134,6 @@ func _title() -> void:
 			Txt.draw(self, "%d." % (i + 1), Vector2(176, y), YELLOW)
 			Txt.draw(self, str(entry.name), Vector2(195, y), Color.WHITE)
 			Txt.draw(self, "%06d" % int(entry.score), Vector2(351, y), SKY, 1, 2)
-	_controls(140)
 
 func _controls(y: float) -> void:
 	draw_rect(Rect2(34, y - 5, 316, 60), Color(0.05, 0.02, 0.1, 0.82))

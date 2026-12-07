@@ -66,7 +66,7 @@
     "music": "MÚSICA",
     "on": "SÍ",
     "off": "NO",
-    "back": "VOLVER A HERNAN SIMULATOR",
+    "back": "VOLVER AL CUARTO",
     "hint": "ARRIBA / ABAJO Y DISPARO · START / ESC PARA SEGUIR"
   },
 
@@ -83,7 +83,7 @@
 
   "room": {
     "header": "EL CUARTO DE {hero1} · {clock}",
-    "pointer_hint": "MOUSE: MIRAR   CLIC: USAR",
+    "pointer_hint": "BOTÓN DERECHO + ARRASTRAR: MIRAR   CLIC IZQ.: USAR",
     "pc_back_hint": "ESC O CLIC DERECHO: VOLVER",
     "pc_menu_title": "OPCIONES DE LA COMPU",
     "pc_actions": {
