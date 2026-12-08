@@ -372,26 +372,56 @@ func _held_pose(home_pose: Transform3D) -> Transform3D:
 	return scene.camera.transform * scene.camera_home.affine_inverse() * home_pose
 
 
+# El objeto espera sobre la mesa hasta que la mano llega y cierra los dedos.
+func _reach(prop: Node3D, side: float) -> void:
+	var hand: Node3D = prop.get_node("Hand")
+	var grip: Vector3 = hand.get_meta("grip_position")
+	var entry := prop.to_local(scene.camera.global_transform * Vector3(side * 0.31, -0.28, -0.23))
+	hand.position = entry
+	hand.show()
+	scene.hands.set_relaxed(1.0, hand)
+	_tween.tween_property(hand, "position", grip, 0.29).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_tween.parallel().tween_method(scene.hands.set_relaxed.bind(hand), 1.0, 0.0, 0.15).set_delay(0.14)
+
+
+func _release(prop: Node3D, side: float) -> void:
+	var hand: Node3D = prop.get_node("Hand")
+	var out := prop.to_local(scene.camera.global_transform * Vector3(side * 0.34, -0.31, -0.21))
+	_tween.tween_method(scene.hands.set_relaxed.bind(hand), 0.0, 1.0, 0.15)
+	_tween.parallel().tween_property(hand, "position", out, 0.28).set_delay(0.05).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_tween.tween_callback(hand.hide)
+
+
+func _carry(prop: Node3D, start: Transform3D, end: Transform3D, arc: Vector3, duration: float) -> void:
+	var lift: Vector3 = scene.camera.transform.basis * arc
+	_tween.tween_method(func(t: float) -> void:
+		var pose := start.interpolate_with(end, t)
+		pose.origin += lift * (4.0 * t * (1.0 - t))
+		prop.transform = pose, 0.0, 1.0, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 func _smoke() -> void:
 	counts.smoke += 1
 	caption = _line("smoke")
 	var raised := _held_pose(scene.cig_smoke)
-	var flick := raised * Transform3D(Basis(Vector3.RIGHT, -0.18), Vector3(0.008, -0.004, 0.006))
-	scene.cigarette.get_node("Hand").visible = true
-	Sound.play("lighter")
-	_tween.tween_property(scene.cigarette, "transform", raised, 0.66).set_trans(Tween.TRANS_SINE)
+	var lowered := raised
+	lowered.origin += scene.camera.transform.basis * Vector3(-0.085, -0.053, -0.065)
+	lowered.basis = lowered.basis.rotated(scene.camera.transform.basis.z, 0.22)
+	_reach(scene.cigarette, -1.0)
+	_tween.tween_callback(Sound.play.bind("lighter"))
+	_carry(scene.cigarette, scene.cig_rest, raised, Vector3(-0.038, 0.095, 0), 0.64)
 	_tween.tween_callback(Sound.play.bind("inhale"))
-	_tween.tween_method(_glow, 0.0, 1.0, 0.62)
-	_tween.tween_interval(0.24)
-	_tween.tween_property(scene.cigarette, "transform", flick, 0.18).set_trans(Tween.TRANS_SINE)
+	_tween.tween_method(_glow, 0.0, 1.0, 0.60)
+	_tween.tween_interval(0.16)
+	_carry(scene.cigarette, raised, lowered, Vector3(-0.012, 0.006, 0), 0.31)
 	_tween.tween_callback(func() -> void:
 		Sound.play("exhale")
 		_exhale.restart()
 		_puff.restart())
-	_tween.tween_property(scene.cigarette, "transform", raised, 0.16)
-	_tween.tween_method(_glow, 1.0, 0.2, 1.0)
-	_tween.tween_property(scene.cigarette, "transform", scene.cig_rest, 0.66).set_trans(Tween.TRANS_SINE)
-	_tween.tween_callback(func() -> void: scene.cigarette.get_node("Hand").visible = false)
+	_tween.tween_method(_glow, 1.0, 0.2, 0.64)
+	_carry(scene.cigarette, lowered, scene.cig_rest, Vector3(-0.040, 0.065, 0), 0.59)
+	_release(scene.cigarette, -1.0)
+
 
 func _glow(amount: float) -> void:
 	var ember := scene.cigarette.get_node_or_null("Ember") as MeshInstance3D
@@ -406,31 +436,33 @@ func _glow(amount: float) -> void:
 func _beer() -> void:
 	counts.beer += 1
 	caption = _line("beer")
-	var drink := _held_pose(scene.beer_drink)
-	scene.beer.get_node("Hand").visible = true
-	var tilted := drink * Transform3D(Basis(Vector3.RIGHT, 0.85), Vector3.ZERO)
-	_tween.tween_property(scene.beer, "transform", drink, 0.55).set_trans(Tween.TRANS_SINE)
-	_tween.tween_property(scene.beer, "transform", tilted, 0.35)
-	_tween.tween_callback(Sound.play.bind("sip"))
-	_tween.tween_interval(0.9)
-	_tween.tween_property(scene.beer, "transform", drink, 0.3)
-	_tween.tween_property(scene.beer, "transform", scene.beer_rest, 0.55).set_trans(Tween.TRANS_SINE)
-	_tween.tween_callback(func() -> void: scene.beer.get_node("Hand").visible = false)
+	_drink(scene.beer, scene.beer_rest, _held_pose(scene.beer_drink),
+		Vector3(0, 0.181, -0.019), 0.73, 0.62)
 
 
 func _coffee() -> void:
 	counts.coffee += 1
 	caption = _line("coffee")
-	var drink := _held_pose(scene.coffee_drink)
-	var sip_pose := drink * Transform3D(Basis(Vector3.RIGHT, 0.34), Vector3(0.0, 0.015, 0.0))
-	scene.coffee.get_node("Hand").visible = true
-	_tween.tween_property(scene.coffee, "transform", drink, 0.62).set_trans(Tween.TRANS_SINE)
-	_tween.tween_property(scene.coffee, "transform", sip_pose, 0.24)
+	_drink(scene.coffee, scene.coffee_rest, _held_pose(scene.coffee_drink),
+		Vector3(0, 0.052, 0.036), 0.49, 0.34)
+
+
+func _drink(prop: Node3D, rest: Transform3D, raised: Transform3D, rim: Vector3, tilt: float, hold: float) -> void:
+	_reach(prop, 1.0)
+	_carry(prop, rest, raised, Vector3(0.075, 0.085, 0), 0.58)
+	var lip: Vector3 = scene.camera.transform * Vector3(0.043, -0.026, -0.278)
+	var axis: Vector3 = scene.camera.transform.basis.x
+	var sip := func(t: float) -> void:
+		var rotation := raised.basis.rotated(axis, tilt * t)
+		var contact := (raised * rim).lerp(lip, t)
+		prop.transform = Transform3D(rotation, contact - rotation * rim)
+	_tween.tween_method(sip, 0.0, 1.0, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_callback(Sound.play.bind("sip"))
-	_tween.tween_interval(0.55)
-	_tween.tween_property(scene.coffee, "transform", drink, 0.22)
-	_tween.tween_property(scene.coffee, "transform", scene.coffee_rest, 0.64).set_trans(Tween.TRANS_SINE)
-	_tween.tween_callback(func() -> void: scene.coffee.get_node("Hand").visible = false)
+	_tween.tween_interval(hold)
+	_tween.tween_method(sip, 1.0, 0.0, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_carry(prop, raised, rest, Vector3(0.055, 0.060, 0), 0.56)
+	_release(prop, 1.0)
+
 
 func _pc() -> void:
 	var seated_view: Transform3D = scene.camera.global_transform

@@ -326,9 +326,18 @@ func build() -> void:
 	add_child(coffee)
 	_cylinder(coffee, "Mug", Vector3.ZERO, 0.048, 0.10, cream)
 	_cylinder(coffee, "MugCoffee", Vector3(0, 0.052, 0), 0.038, 0.005, wood_trim)
-	_box(coffee, "MugHandleTop", Vector3(0.059, 0.018, 0), Vector3(0.025, 0.012, 0.018), cream)
-	_box(coffee, "MugHandleSide", Vector3(0.071, -0.003, 0), Vector3(0.012, 0.046, 0.018), cream)
-	_box(coffee, "MugHandleBottom", Vector3(0.059, -0.024, 0), Vector3(0.025, 0.012, 0.018), cream)
+	var loop := TorusMesh.new()
+	loop.inner_radius = 0.024
+	loop.outer_radius = 0.036
+	loop.rings = 24
+	loop.ring_segments = 10
+	var handle := MeshInstance3D.new()
+	handle.name = "MugHandle"
+	handle.mesh = loop
+	handle.material_override = cream
+	handle.rotation.x = PI * 0.5
+	handle.position.x = 0.043
+	coffee.add_child(handle)
 	coffee_wrist = hands.coffee_grip(coffee)
 	coffee_rest = coffee.transform
 	# Ventana lateral: el paisaje se dibuja apenas delante de la pared.
@@ -429,9 +438,9 @@ func build() -> void:
 	cigarette.position = Vector3(-0.47, 0.87, -0.25)
 	cigarette.rotation.z = PI / 2.0
 	add_child(cigarette)
-	_cylinder(cigarette, "Paper", Vector3(0, 0.035, 0), 0.008, 0.07, cream)
-	_cylinder(cigarette, "Filter", Vector3(0, -0.008, 0), 0.008, 0.025, _material(Color("bf8953")))
-	_cylinder(cigarette, "Ember", Vector3(0, 0.072, 0), 0.008, 0.006, _material(Color("ff6935"), true))
+	_cylinder(cigarette, "Paper", Vector3(0, 0.035, 0), 0.0052, 0.07, cream)
+	_cylinder(cigarette, "Filter", Vector3(0, -0.008, 0), 0.0052, 0.025, _material(Color("bf8953")))
+	_cylinder(cigarette, "Ember", Vector3(0, 0.072, 0), 0.0052, 0.006, _material(Color("ff6935"), true))
 	smoke_origin = Marker3D.new()
 	smoke_origin.name = "SmokeOrigin"
 	smoke_origin.position = Vector3(0, 0.076, 0)
@@ -454,9 +463,11 @@ func build() -> void:
 	var zoom := Transform3D(Basis.IDENTITY, Vector3(0, 1.23, -0.31))
 	camera_zoom = global_transform * zoom
 	set_daylight(0.12)
-	beer_drink = camera.transform * Transform3D(Basis.IDENTITY, Vector3(0.125, -0.20, -0.43))
-	coffee_drink = camera.transform * Transform3D(Basis(Vector3.RIGHT, 0.22), Vector3(0.17, -0.21, -0.41))
-	cig_smoke = camera.transform * Transform3D(Basis.from_euler(Vector3(-0.65, 0, -0.75)), Vector3(-0.15, -0.13, -0.45))
+	beer_drink = camera.transform * Transform3D(Basis(Vector3.UP, -0.44), Vector3(0.110, -0.168, -0.39))
+	coffee_drink = camera.transform * Transform3D(Basis(Vector3.UP, -0.38), Vector3(0.086, -0.104, -0.32))
+	var hand_view := Basis(Vector3.BACK, -0.77) * Basis(Vector3.UP, 0.34)
+	cig_smoke = camera.transform * Transform3D(hand_view * cigarette.get_node("Hand").basis.inverse(),
+		Vector3(-0.072, -0.045, -0.285))
 
 
 func set_lamp_on(on: bool) -> void:
