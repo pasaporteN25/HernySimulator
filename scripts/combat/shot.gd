@@ -2,8 +2,8 @@ extends Node2D
 ## Cualquier proyectil, propio o enemigo.
 
 const GROUND := 184.0
-const GRAVITY := {"grenade": 620.0, "brick": 420.0, "chorizo": 420.0, "poop": 190.0}
-const EXPLOSIVE := {"grenade": 34.0, "rocket": 30.0, "chorizo": 17.0}
+const GRAVITY := {"grenade": 620.0, "brick": 420.0, "molotov": 420.0, "chorizo": 420.0, "poop": 190.0}
+const EXPLOSIVE := {"grenade": 34.0, "rocket": 30.0, "chorizo": 17.0, "molotov": 24.0}
 
 var world: Node2D
 var pos := Vector2.ZERO
@@ -18,7 +18,7 @@ var gravity := 0.0
 var removed := false
 
 func hitbox() -> Rect2:
-	var r: float = {"grenade": 3.0, "rocket": 4.0, "chorizo": 4.0, "brick": 4.0, "brasa": 4.0, "spatula": 4.0}.get(kind, 2.0)
+	var r: float = {"grenade": 3.0, "rocket": 4.0, "chorizo": 4.0, "brick": 4.0, "molotov": 4.0, "brasa": 4.0, "spatula": 4.0}.get(kind, 2.0)
 	return Rect2(pos - Vector2(r, r), Vector2(r, r) * 2.0)
 
 func tick(delta: float) -> void:
@@ -93,10 +93,30 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, 4.5, ink)
 			draw_circle(Vector2.ZERO, 3.5, Color("ff3b6b"))
 			draw_circle(Vector2(-1, -1), 1.5, Color.WHITE if int(age * 14.0) % 2 == 0 else Color("ffd0e0"))
-		"brick":
-			draw_set_transform(Vector2.ZERO, age * 9.0)
-			draw_rect(Rect2(-5, -4, 10, 8), ink)
-			draw_rect(Rect2(-4, -3, 8, 6), Color("c25f42"))
+		"brick", "molotov":
+			# Botella con líquido inflamable, cuello y trapo prendido.
+			draw_set_transform(Vector2.ZERO, dir.angle() + sin(age * 12.0) * 0.06)
+			var glass := PackedVector2Array([
+				Vector2(-8, -3), Vector2(-6, -5), Vector2(1, -5), Vector2(4, -3),
+				Vector2(6, -2), Vector2(9, -2), Vector2(10, -1), Vector2(10, 1),
+				Vector2(9, 2), Vector2(6, 2), Vector2(4, 3), Vector2(1, 5),
+				Vector2(-6, 5), Vector2(-8, 3),
+			])
+			draw_colored_polygon(glass, ink)
+			var inner_glass := PackedVector2Array()
+			for point in glass:
+				inner_glass.append(point * 0.78)
+			draw_colored_polygon(inner_glass, Color("46704b"))
+			draw_rect(Rect2(-5, 1, 9, 2), Color("bd5937"))
+			draw_line(Vector2(-5, -3), Vector2(1, -3), Color("a8c980"), 1.0)
+			draw_rect(Rect2(7, -2, 4, 4), Color("d6b582"))
+			var flame := PackedVector2Array([
+				Vector2(9, -2), Vector2(10, -5), Vector2(12, -9), Vector2(13, -5),
+				Vector2(16, -3), Vector2(14, 1), Vector2(11, 2),
+			])
+			draw_colored_polygon(flame, Color("e84f35"))
+			draw_colored_polygon(PackedVector2Array([Vector2(10, -2), Vector2(12, -6),
+				Vector2(13, -2), Vector2(12, 0)]), Color("ffd35a"))
 			draw_set_transform(Vector2.ZERO)
 		"chorizo":
 			draw_set_transform(Vector2.ZERO, age * 8.0)

@@ -29,7 +29,7 @@ func behave(delta: float) -> void:
 			if step < 3 and timer < 1.4 - step * 0.35 * haste:
 				var target: Variant = world.random_player()
 				if target != null:
-					world.lob(pos + Vector2(-40 + step * 30, -48), target.pos + Vector2(randf_range(-14, 14), -6), 1.05, "brick")
+					world.lob(pos + Vector2(-40 + step * 30, -48), target.pos + Vector2(randf_range(-14, 14), -6), 1.05, "molotov")
 					Sound.play("throw", 0.7)
 				step += 1
 			if timer <= 0.0:

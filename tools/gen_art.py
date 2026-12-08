@@ -452,6 +452,9 @@ def make_zone(index, width):
         for wx in range(292, 580, 56):
             window(d, wx, 112, 30, 26, rng)
         door(d, 428, rgb("5a3a28"))
+        if zone.get("graffiti"):
+            text(d, 558 + 1, 149 + 1, zone["graffiti"], rgb("5a3a28"), scale=2)
+            text(d, 558, 149, zone["graffiti"], rgb("8a2f2f"), scale=2)
         # mural
         d.rectangle([760, GROUND - 46, 1010, GROUND - 8], fill=rgb("7ac6f0"))
         d.ellipse([862, GROUND - 40, 906, GROUND - 14], fill=rgb("f2c14e"))

@@ -11,6 +11,7 @@ var shots := 0
 var last_attack := ""
 var dying := false
 var boom_timer := 0.0
+var bubble := ""
 
 func setup(boss_key: String, at: Vector2) -> void:
 	key = boss_key

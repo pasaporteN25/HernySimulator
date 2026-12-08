@@ -119,6 +119,30 @@ def music():
     for root in (45, 45, 41, 43) * 2:
         bass += riff(root, [0, 0, 12, 0, 7, 0, 12, 7])
     save("level", track(mel, bass, .13))
+    # Tema de acción del HernanSlug: melodía de dos registros, bajo sincopado
+    # y percusión más marcada. Se usa solo en las primeras dos zonas.
+    action_melody = []
+    for root, pattern in ((74, [0, None, 7, 12, 10, 7, 3, None]),
+                          (70, [3, None, 7, 10, 14, 10, 7, 3]),
+                          (65, [0, None, 7, 12, 10, 7, 4, None]),
+                          (67, [0, 5, 7, None, 10, 7, 5, 3]),
+                          (74, [0, None, 7, 12, 14, 12, 10, 7]),
+                          (70, [3, None, 7, 10, 12, 10, 7, 3]),
+                          (65, [0, 4, 7, 12, 10, 7, 4, None]),
+                          (67, [0, 5, 7, 10, 12, 10, 7, 3])):
+        action_melody += riff(root, pattern)
+    action_bass = []
+    for root in (38, 34, 41, 36, 38, 34, 41, 36):
+        action_bass += riff(root, [0, None, 0, 7, 0, None, 12, 7])
+    counterline = []
+    for root, pattern in ((62, [None, 7, None, 10, 12, None, 10, 7]),
+                          (58, [None, 7, 10, None, 14, 10, None, 7]),
+                          (53, [None, 7, None, 12, 14, None, 12, 7]),
+                          (55, [None, 5, 10, None, 12, 10, 7, None])) * 2:
+        counterline += riff(root, pattern)
+    main_track = track(action_melody, action_bass, .105)
+    high_track = track(counterline, [(None, 64)], .105, drums=False)
+    save("level_action", [sample * 0.78 for sample in mix(main_track, high_track)])
     boss = []
     for root, pat in ((64, [0, 1, 0, None, 0, 1, 3, 1]), (64, [0, 1, 0, None, 7, 6, 3, 1])) * 2:
         boss += riff(root, pat)

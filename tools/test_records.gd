@@ -1,4 +1,7 @@
 extends SceneTree
+
+const ShotScript := preload("res://scripts/combat/shot.gd")
+
 func _initialize() -> void:
 	call_deferred("verify")
 func verify() -> void:
@@ -40,6 +43,11 @@ func verify() -> void:
 	assert(game_data.level.zones[1].bus_stop_label == "549")
 	assert(game_data.level.zones[2].name == "LLAVALLOL")
 	assert(game_data.level.zones[2].club_type == "CLUB SOCIAL Y DEPORTIVO")
+	assert(game_data.level.zones[0].music == "level_action")
+	assert(game_data.level.zones[2].graffiti == "FELIZ CUM")
+	assert(game_data.game.boss_lines.asador.taunts.size() == 3)
+	assert(game_data.game.boss_lines.asador.defeat.contains("PAROLACIA"))
+	assert(ShotScript.GRAVITY.molotov > 0.0 and ShotScript.EXPLOSIVE.molotov > 0.0)
 	var fan: Node3D = main.room.scene.fan
 	var fan_head: Node3D = fan.get_node("OscillatingHead")
 	var fan_rotor: Node3D = fan.get_node("OscillatingHead/Basket/Rotor")

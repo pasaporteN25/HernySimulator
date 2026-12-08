@@ -127,7 +127,17 @@
   "boss_lines": {
     "bus":    { "name": "EL 549 DE {boss_bus}", "sign": "549 UNIVERSIDAD", "intro": "¡SIN SUBE NO VIAJA NADIE!", "defeat": "FIN DEL RECORRIDO..." },
     "grill":  { "name": "LA PARRILLA BLINDADA",   "intro": "¡LA TORTA ES MÍA, PAPÁ!", "defeat": "¡MI PARRILLA! ¡TENÍA TRES CUOTAS!" },
-    "asador": { "name": "{boss_final}",           "intro": "AHORA ES PERSONAL.", "defeat": "ESTÁ BIEN... FELIZ CUMPLE." }
+    "asador": {
+      "name": "{boss_final}",
+      "intro": "AHORA ES PERSONAL.",
+      "punch_warning": "¡AHÍ VOY!",
+      "taunts": [
+        "SOS UN DESPERDICIO DE PACO RABANNE.",
+        "PARECEN TARADOS DICIENDO FELIZ CUM.",
+        "SUBÍS UNA FOTO CON UNA AMIGA EN UNA HISTORIA Y LA GENTE YA SE PIENSA QUE CULEÁS CON ESA PERSONA."
+      ],
+      "defeat": "TE DEVUELVO TU INMUNDA TORTA, ME VOY A LA PAROLACIA A COMER MIS FRUTOS DI MARE."
+    }
   },
 
   "party": {

@@ -75,8 +75,8 @@ func cigarette_grip(prop: Node3D) -> Marker3D:
 		Vector3(-0.046, -0.007, -0.014), Vector3(-0.039, -0.021, -0.017)], 0.0098, 0.0075)
 	field.digit([Vector3(-0.066, -0.041, -0.003), Vector3(-0.069, -0.026, -0.006),
 		Vector3(-0.066, -0.022, -0.023), Vector3(-0.058, -0.032, -0.026)], 0.0088, 0.0068)
-	var thumb_joint := Vector3(-0.005, -0.036, -0.018)
-	var thumb_tip := Vector3(0.006, -0.015, -0.013)
+	var thumb_joint := Vector3(0.004, -0.012, -0.018)
+	var thumb_tip := Vector3(0.009, 0.018, 0.018)
 	field.digit([Vector3(-0.038, -0.064, 0.006), Vector3(-0.019, -0.050, -0.007),
 		thumb_joint, thumb_tip], 0.0128, 0.0093)
 	_make_skin(hand, field, [

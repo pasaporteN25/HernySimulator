@@ -199,7 +199,7 @@ func _start(new_state: String, duration: float, next_cooldown: float) -> void:
 
 func _fire(target: Variant) -> void:
 	if type == "thrower":
-		world.lob(pos + Vector2(facing * 6.0, -34.0), target.pos + Vector2(0, -10), 0.95, "brick")
+		world.lob(pos + Vector2(facing * 6.0, -34.0), target.pos + Vector2(0, -10), 0.95, "molotov")
 		Sound.play("throw", 0.8)
 	else:
 		world.enemy_shot(pos + Vector2(facing * 14.0, -26.0),
