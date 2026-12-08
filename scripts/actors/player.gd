@@ -18,6 +18,8 @@ var lives := 3
 var grenades := 10
 var weapon := "pistola"
 var ammo := 0
+var weapon_inventory: Array[String] = ["pistola"]
+var weapon_ammo := {"pistola": 0, "metralla": 0, "escopeta": 0, "canita": 0}
 var aim := Vector2.RIGHT
 var dead := false
 var out := false
@@ -35,6 +37,7 @@ func _ready() -> void:
 	hp = Data.diff("player_hp")
 	lives = Data.diff("lives")
 	grenades = Data.diff("grenades")
+	_reset_weapons()
 
 func alive() -> bool:
 	return not dead and not out
@@ -98,7 +101,26 @@ func tick(delta: float) -> void:
 		attack()
 	if Controls.pressed(source, "grenade") and grenades > 0:
 		throw_grenade()
+	if Controls.pressed(source, "weapon_next"):
+		cycle_weapon()
 	sync()
+
+
+func cycle_weapon() -> void:
+	if weapon_inventory.size() < 2:
+		return
+	var index := weapon_inventory.find(weapon)
+	var candidate := weapon_inventory[posmod(index + 1, weapon_inventory.size())]
+	weapon = candidate
+	ammo = int(weapon_ammo.get(candidate, 0))
+	Sound.play("select")
+
+
+func _reset_weapons() -> void:
+	weapon_inventory = ["pistola"]
+	weapon_ammo = {"pistola": 0, "metralla": 0, "escopeta": 0, "canita": 0}
+	weapon = "pistola"
+	ammo = 0
 
 func shoulder() -> Vector2:
 	return Vector2(facing * 1.0, -12.0 if crouching else -19.0)
@@ -136,8 +158,11 @@ func attack() -> void:
 			Sound.play("rocket")
 	if weapon != "pistola":
 		ammo -= 1
+		weapon_ammo[weapon] = ammo
 		if ammo <= 0:
+			weapon_inventory.erase(weapon)
 			weapon = "pistola"
+			ammo = 0
 
 func throw_grenade() -> void:
 	throw_time = 0.28
@@ -157,8 +182,13 @@ func give(type: String) -> void:
 		"life":
 			lives += 1
 		_:
+			if not WEAPONS.has(type):
+				return
+			if not weapon_inventory.has(type):
+				weapon_inventory.append(type)
+			weapon_ammo[type] = mini(int(weapon_ammo[type]) + int(WEAPONS[type].ammo), 999)
 			weapon = type
-			ammo = WEAPONS[type].ammo
+			ammo = int(weapon_ammo.get(type, 0))
 
 func hurt(from_x: float) -> void:
 	if not alive() or invuln > 0.0 or world.finished:
@@ -181,7 +211,7 @@ func respawn(x: float) -> void:
 	out = false
 	visible = true
 	hp = Data.diff("player_hp")
-	weapon = "pistola"
+	_reset_weapons()
 	grenades = maxi(grenades, Data.diff("grenades"))
 	pos = Vector2(x, -4.0)
 	vel = Vector2.ZERO

@@ -69,6 +69,9 @@ def sfx():
     save("select", tone(880, 1320, .09, vol=.25))
     save("blip", tone(1200, 1200, .025, vol=.15))
     save("clear", seq(*[tone(f, f, d, vol=.25, decay=.4) for f, d in ((523, .1), (523, .1), (784, .15), (659, .1), (1046, .35))]))
+    ring = mix(tone(440, 440, .24, "tri", .24, decay=.15), tone(480, 480, .24, "tri", .24, decay=.15))
+    silence = [0.0] * int(.16 * RATE)
+    save("phone_ring", seq(ring, silence, ring, silence, ring))
 
 
 def note(n):

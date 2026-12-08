@@ -60,6 +60,12 @@ var _bubbles: Node2D
 
 func setup(new_session: Dictionary) -> void:
 	session = new_session
+	if not session.has("personal_calls"):
+		session.personal_calls = {}
+	for zone: Dictionary in Data.level.zones:
+		for store_x: int in zone.get("personal_stores", []):
+			if store_x < cam_x:
+				session.personal_calls[str(store_x)] = true
 	_back = Scenery.new()
 	_back.world = self
 	add_child(_back)
@@ -305,6 +311,7 @@ func tick(delta: float) -> void:
 			if list[i].removed:
 				list[i].queue_free()
 				list.remove_at(i)
+	_check_personal_calls()
 	for i in range(marks.size() - 1, -1, -1):
 		marks[i].time -= delta
 		if marks[i].time <= 0.0:
@@ -328,6 +335,23 @@ func tick(delta: float) -> void:
 	_back.queue_redraw()
 	_near.queue_redraw()
 	_bubbles.queue_redraw()
+
+
+func _check_personal_calls() -> void:
+	for zone: Dictionary in Data.level.zones:
+		for store_x: int in zone.get("personal_stores", []):
+			var key := str(store_x)
+			if session.personal_calls.has(key):
+				continue
+			var passer: Variant = null
+			for p in active_players():
+				if p.pos.x >= store_x:
+					passer = p
+					break
+			if passer != null:
+				session.personal_calls[key] = true
+				Sound.play("phone_ring")
+				effect("word", Vector2(store_x, 118), Data.fmt(Data.game.phone_ring_text))
 
 ## Nadie puede seguir: todos sin vidas, o alguno sin vidas y los demás ausentes.
 func _team_down() -> bool:

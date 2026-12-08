@@ -209,8 +209,12 @@ func _input(event: InputEvent) -> void:
 			_handle_click(_pointer)
 	elif busy:
 		return
-	elif pc_menu_open and event.is_action_pressed("ui_cancel"):
-		_close_pc()
+	elif event is InputEventKey and event.pressed and not event.echo \
+		and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
+		if pc_menu_open:
+			_close_pc()
+		elif not busy:
+			_open_pc()
 		get_viewport().set_input_as_handled()
 
 
@@ -278,13 +282,7 @@ func _handle_click(position: Vector2) -> void:
 		return
 	match _desk_target(position):
 		"pc":
-			pc_menu_open = true
-			pc_selected = 0
-			scene.camera.look_at(scene.screen.global_position)
-			scene.camera.fov = PC_FOV
-			_screen.set_mode("pc_menu")
-			_hover()
-			Sound.play("blip")
+			_open_pc()
 		"music":
 			Sound.set_music_on(not Sound.music_on)
 			Sound.play("blip")
@@ -308,6 +306,18 @@ func _close_pc() -> void:
 	_apply_camera_yaw()
 	_screen.set_mode("desktop")
 	_hover()
+
+
+func _open_pc() -> void:
+	if busy or pc_menu_open:
+		return
+	pc_menu_open = true
+	pc_selected = 0
+	scene.camera.look_at(scene.screen.global_position)
+	scene.camera.fov = PC_FOV
+	_screen.set_mode("pc_menu")
+	_hover()
+	Sound.play("blip")
 
 
 func _pc_action(id: String, source: String) -> void:

@@ -331,6 +331,27 @@ def shop(d, x, w, name, wall, sign, rng):
             window(d, wx, top + 8, 16, 14, rng, bars=False)
 
 
+def personal_shop(d, x):
+    """Local telefónico de barrio para la referencia interna a Personal."""
+    w = 132
+    top = GROUND - 88
+    wall = rgb("d9dce1")
+    d.rectangle([x, top, x + w, GROUND], fill=wall, outline=OUTLINE)
+    d.rectangle([x, top, x + w, top + 5], fill=rgb("334b70"))
+    d.rectangle([x + 7, GROUND - 60, x + w - 7, GROUND - 42], fill=rgb("173a66"), outline=OUTLINE)
+    d.rectangle([x + 10, GROUND - 57, x + w - 10, GROUND - 45], fill=rgb("167fc1"))
+    text(d, x + w // 2, GROUND - 55, "PERSONAL", rgb("fff3d6"))
+    # Aro de cobertura y punto verde como detalle del frente.
+    d.arc([x + w - 25, GROUND - 38, x + w - 12, GROUND - 25], 205, 320, fill=rgb("56b96c"), width=2)
+    d.arc([x + w - 22, GROUND - 35, x + w - 15, GROUND - 28], 205, 320, fill=rgb("56b96c"), width=1)
+    d.rectangle([x + 10, GROUND - 36, x + 78, GROUND - 7], fill=rgb("76b4c8"), outline=OUTLINE)
+    d.line([(x + 43, GROUND - 36), (x + 43, GROUND - 7)], fill=rgb("f4ead2"))
+    d.rectangle([x + 87, GROUND - 36, x + 120, GROUND - 8], fill=rgb("4c5360"), outline=OUTLINE)
+    d.rectangle([x + 91, GROUND - 31, x + 116, GROUND - 13], fill=rgb("22364e"))
+    d.rectangle([x + 96, GROUND - 28, x + 111, GROUND - 16], fill=rgb("50b6d8"))
+    d.rectangle([x + 4, GROUND - 3, x + w - 4, GROUND], fill=rgb("334b70"))
+
+
 def tree(d, x, rng):
     d.rectangle([x - 3, GROUND - 40, x + 3, GROUND + 2], fill=rgb("5a3d2e"))
     d.rectangle([x - 3, GROUND - 40, x - 1, GROUND + 2], fill=rgb("7a5540"))
@@ -412,6 +433,8 @@ def make_zone(index, width):
             pole(d, px)
         for tx in (330, 760, 1100, 1450):
             tree(d, tx, rng)
+        for store_x in zone.get("personal_stores", []):
+            personal_shop(d, store_x - zone["x"])
         street(d, width, "street", rng)
     elif index == 2:
         names = [("PIZZERÍA LA MUZZA", "c9b27a", "b0483f"), ("PANADERÍA", "9a86b5", "6b4a2f"),
@@ -438,6 +461,8 @@ def make_zone(index, width):
             pole(d, px)
         for tx in (520, 1240):
             tree(d, tx, rng)
+        for store_x in zone.get("personal_stores", []):
+            personal_shop(d, store_x - zone["x"])
         street(d, width, "street", rng)
     else:
         bricks(d, 0, GROUND - 48, width, GROUND, rgb("8e4a3c"))

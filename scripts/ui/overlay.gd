@@ -136,12 +136,12 @@ func _scores_panel() -> void:
 			Txt.draw(self, "%06d" % int(entry.score), Vector2(351, y), SKY, 1, 2)
 
 func _controls(y: float) -> void:
-	draw_rect(Rect2(34, y - 5, 316, 60), Color(0.05, 0.02, 0.1, 0.82))
-	var rows := [["", "MOVER", "DISPARO", "SALTO", "GRANADA"],
-		["TECLADO 1", "W A S D", "J", "K", "L"],
-		["TECLADO 2", "FLECHAS", "Z / ,", "X / .", "C / -"],
-		["JOYSTICK", "PALANCA", "X", "A", "B"]]
-	var columns := [44, 122, 196, 250, 300]
+	draw_rect(Rect2(17, y - 5, 350, 60), Color(0.05, 0.02, 0.1, 0.82))
+	var rows := [["", "MOVER", "DISPARO", "SALTO", "GRANADA", "CAMBIAR"],
+		["TECLADO 1", "W A S D", "J", "K", "L", "Q"],
+		["TECLADO 2", "FLECHAS", "Z / ,", "X / .", "C / -", "RE PÁG"],
+		["JOYSTICK", "PALANCA", "X", "A", "B", "LB"]]
+	var columns := [44, 105, 168, 221, 270, 327]
 	for r in rows.size():
 		for c in columns.size():
 			Txt.draw(self, rows[r][c].to_upper(), Vector2(columns[c], y + r * 13), SKY if r == 0 or c == 0 else Color.WHITE)
@@ -203,6 +203,8 @@ func _hud() -> void:
 			weapon += " %d" % p.ammo
 		Txt.draw(self, "%s  G %d" % [weapon, p.grenades], Vector2(x, 26), YELLOW, 1, align)
 		Txt.draw(self, "%06d" % p.record.score, Vector2(x, 37), Color.WHITE, 1, align)
+		if p.weapon_inventory.size() > 1:
+			Txt.draw(self, Data.game.weapon_switch_hint, Vector2(x, 49), Color.WHITE, 1, align)
 	var boss: Variant = world.boss
 	if boss != null:
 		Txt.draw(self, boss.title(), Vector2(192, 193), Color.WHITE, 1, 1)
@@ -243,12 +245,13 @@ func _victory() -> void:
 	for i in 12:
 		draw_rect(Rect2(i * 34, 178 + (i % 2) * 18, 18, 1), Color("704f5b"))
 	_party_confetti(clock)
-	var guests := ["friend1", "friend2", "friend3", "friend4", "friend5", "boss_final", "boss_bus", "npc1", "npc2"]
+	var guests := ["friend1", "friend2", "friend3", "friend4", "friend5", "boss_final"]
 	for i in guests.size():
 		var x := 20.0 + i * 43.0
 		var hop := roundf(maxf(sin(clock * 6.0 + i * 1.7), 0.0) * 5.0)
 		draw_rect(Rect2(x - 10, 159, 20, 2), Color(0.06, 0.04, 0.09, 0.4))
 		CharSkin.draw(self, Data.game, guests[i], "idle", clock + i, 1 if x < 192 else -1, Vector2(x, 160 - hop))
+	_party_references(clock)
 	# Mesa baja y sombra ubican la torta sobre el piso.
 	draw_rect(Rect2(153, 195, 78, 4), Color(0.06, 0.04, 0.09, 0.45))
 	_cake(Vector2(192, 196))
@@ -289,6 +292,78 @@ func _party_confetti(clock: float) -> void:
 		var x := fmod(i * 67.0 + sin(clock * 2.0 + i) * 12.0, 384.0)
 		var fall := fmod(i * 41.0 + clock * (22.0 + i % 5 * 9.0), 230.0) - 8.0
 		draw_rect(Rect2(roundf(x), roundf(fall), 2, 2 + i % 2), colors[i % colors.size()])
+
+
+func _party_references(clock: float) -> void:
+	var refs: Dictionary = Data.game.party.references
+	var rimini := Vector2(278, 160)
+	var jojo := Vector2(321, 160)
+	var persona := Vector2(364, 160)
+	# Escudo de homenaje al viejo Rimini: forma italiana, rojo y blanco, pelota y cruz.
+	draw_colored_polygon(PackedVector2Array([rimini + Vector2(-13, -31), rimini + Vector2(13, -31),
+		rimini + Vector2(11, -12), rimini + Vector2(0, -1), rimini + Vector2(-11, -12)]), INK)
+	draw_colored_polygon(PackedVector2Array([rimini + Vector2(-10, -28), rimini + Vector2(0, -28),
+		rimini + Vector2(0, -5), rimini + Vector2(-9, -14)]), Color("f4ead2"))
+	draw_colored_polygon(PackedVector2Array([rimini + Vector2(0, -28), rimini + Vector2(10, -28),
+		rimini + Vector2(9, -14), rimini + Vector2(0, -5)]), Color("bd3d42"))
+	draw_rect(Rect2(rimini + Vector2(-9, -19), Vector2(18, 3)), Color("bd3d42"))
+	draw_rect(Rect2(rimini + Vector2(-1, -27), Vector2(2, 8)), Color("bd3d42"))
+	draw_circle(rimini + Vector2(0, -11), 3.0, Color("f4ead2"))
+	draw_circle(rimini + Vector2(0, -11), 1.2, Color("35588a"))
+	Txt.draw(self, refs.rimini, rimini + Vector2(0, 4), Color.WHITE, 1, 1)
+	# JoJo de feria: uniforme verde oscuro, gorra, cadena dorada y pose dramática.
+	for ray in range(5):
+		var p := jojo + Vector2(-18 + ray * 8, -38 - (ray % 2) * 2)
+		draw_line(p, p + Vector2(-3 + ray, 8), Color(0.75, 0.68, 1.0, 0.42), 1.0)
+	draw_colored_polygon(PackedVector2Array([jojo + Vector2(-12, -26), jojo + Vector2(11, -26),
+		jojo + Vector2(13, -5), jojo + Vector2(8, 0), jojo + Vector2(-9, 0), jojo + Vector2(-14, -5)]), INK)
+	draw_colored_polygon(PackedVector2Array([jojo + Vector2(-10, -24), jojo + Vector2(9, -24),
+		jojo + Vector2(9, -5), jojo + Vector2(6, -2), jojo + Vector2(-7, -2), jojo + Vector2(-11, -6)]), Color("394454"))
+	draw_rect(Rect2(jojo + Vector2(-7, -2), Vector2(5, 13)), Color("282334"))
+	draw_rect(Rect2(jojo + Vector2(2, -2), Vector2(5, 13)), Color("282334"))
+	draw_rect(Rect2(jojo + Vector2(-8, 11), Vector2(7, 3)), INK)
+	draw_rect(Rect2(jojo + Vector2(1, 11), Vector2(8, 3)), INK)
+	# Brazo extendido y puño de pose.
+	draw_line(jojo + Vector2(-9, -20), jojo + Vector2(-17, -12), INK, 5.0)
+	draw_line(jojo + Vector2(-9, -20), jojo + Vector2(-16, -13), Color("394454"), 3.0)
+	draw_rect(Rect2(jojo + Vector2(-19, -15), Vector2(5, 5)), Color("e6b18a"))
+	draw_line(jojo + Vector2(8, -21), jojo + Vector2(14, -34), INK, 5.0)
+	draw_line(jojo + Vector2(8, -21), jojo + Vector2(13, -33), Color("e6b18a"), 3.0)
+	draw_rect(Rect2(jojo + Vector2(11, -38), Vector2(5, 6)), Color("e6b18a"))
+	# Cara, pelo y gorra con una estrella pequeña.
+	draw_rect(Rect2(jojo + Vector2(-5, -38), Vector2(10, 12)), INK)
+	draw_rect(Rect2(jojo + Vector2(-4, -37), Vector2(8, 10)), Color("e6b18a"))
+	draw_rect(Rect2(jojo + Vector2(-5, -40), Vector2(10, 4)), Color("282334"))
+	draw_rect(Rect2(jojo + Vector2(-7, -38), Vector2(14, 2)), Color("344c42"))
+	draw_rect(Rect2(jojo + Vector2(-1, -39), Vector2(2, 2)), Color("f1c84c"))
+	draw_rect(Rect2(jojo + Vector2(1, -20), Vector2(3, 3)), Color("f1c84c"))
+	Txt.draw(self, refs.jojo, jojo + Vector2(0, 4), Color.WHITE, 1, 1)
+	# Yu Narukami: uniforme escolar gris, corbata roja y lentes rectangulares.
+	draw_rect(Rect2(persona + Vector2(-10, -25), Vector2(20, 26)), INK)
+	draw_rect(Rect2(persona + Vector2(-8, -24), Vector2(16, 21)), Color("737d8d"))
+	draw_rect(Rect2(persona + Vector2(-2, -23), Vector2(4, 7)), Color("f4ead2"))
+	draw_colored_polygon(PackedVector2Array([persona + Vector2(-1, -20), persona + Vector2(2, -20),
+		persona + Vector2(3, -12), persona + Vector2(0, -9), persona + Vector2(-2, -12)]), Color("bd3d42"))
+	draw_rect(Rect2(persona + Vector2(-6, -3), Vector2(5, 15)), Color("343945"))
+	draw_rect(Rect2(persona + Vector2(2, -3), Vector2(5, 15)), Color("343945"))
+	draw_rect(Rect2(persona + Vector2(-7, 11), Vector2(7, 3)), INK)
+	draw_rect(Rect2(persona + Vector2(1, 11), Vector2(8, 3)), INK)
+	draw_rect(Rect2(persona + Vector2(-5, -38), Vector2(10, 13)), INK)
+	draw_rect(Rect2(persona + Vector2(-4, -37), Vector2(8, 11)), Color("e6b18a"))
+	for tuft in [-4, -1, 2, 5]:
+		draw_colored_polygon(PackedVector2Array([persona + Vector2(tuft, -37), persona + Vector2(tuft + 4, -40),
+			persona + Vector2(tuft + 3, -33)]), Color("292b35"))
+	draw_rect(Rect2(persona + Vector2(-5, -33), Vector2(4, 2)), Color("d6e1e8"), false)
+	draw_rect(Rect2(persona + Vector2(1, -33), Vector2(4, 2)), Color("d6e1e8"), false)
+	Txt.draw(self, refs.persona, persona + Vector2(0, 4), Color.WHITE, 1, 1)
+	# Una hoguera diminuta con espada clavada, guiño a Dark Souls.
+	var fire := int(clock * 9.0) % 2 == 0
+	draw_line(Vector2(343, 153), Vector2(343, 164), INK, 3.0)
+	draw_line(Vector2(343, 153), Vector2(343, 163), Color("b8bdc6"), 1.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(337, 162), Vector2(340, 155 if fire else 157),
+		Vector2(343, 160), Vector2(346, 154 if fire else 157), Vector2(349, 162)]), Color("ff9a3c"))
+	draw_rect(Rect2(336, 163, 14, 2), Color("5a3d2e"))
+	Txt.draw(self, refs.souls, Vector2(343, 169), Color("d4c7a2"), 1, 1)
 
 func _cake(at: Vector2) -> void:
 	# Plato con borde oscuro, reflejo y apoyo de metal.

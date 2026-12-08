@@ -1,6 +1,8 @@
 {
   "title": "HernanSlug",
   "subtitle": "OPERACIÓN TORTA",
+  "weapon_switch_hint": "Q / RE PÁG / LB: CAMBIAR ARMA",
+  "phone_ring_text": "¡PERSONAL TE LLAMA!",
 
   "_doc_characters": "name: aparece en pantalla y en los textos como {id}. body: hoja de cuerpo en assets/gen/bodies. La cara se reemplaza poniendo assets/characters/<id>/head.png",
   "characters": {
@@ -83,7 +85,7 @@
 
   "room": {
     "header": "EL CUARTO DE {hero1} · {clock}",
-    "pointer_hint": "BOTÓN DERECHO + ARRASTRAR: MIRAR   CLIC IZQ.: USAR",
+    "pointer_hint": "DERECHO + ARRASTRAR: MIRAR   ESC: COMPU",
     "pc_back_hint": "ESC O CLIC DERECHO: VOLVER",
     "pc_menu_title": "OPCIONES DE LA COMPU",
     "pc_actions": {
@@ -142,6 +144,7 @@
 
   "party": {
     "headline": "¡FELIZ CUMPLE, {hero1}!",
+    "references": { "rimini": "RIMINI", "jojo": "JOJO", "persona": "YU", "souls": "DARK SOULS" },
     "messages": [
       "{friend1}: ¡FELIZ CUMPLE, CRACK!",
       "{friend2}: ¿PARA CUÁNDO EL ASADO?",
