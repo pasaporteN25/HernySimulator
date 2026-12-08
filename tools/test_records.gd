@@ -53,6 +53,8 @@ func verify() -> void:
 	var camera_position: Vector3 = main.room.scene.camera.global_position
 	var room_camera: Camera3D = main.room.scene.camera
 	for sample: Dictionary in [
+		{"point": Vector3(-0.83, 1.23, -0.88), "action": "lamp"},
+		{"point": Vector3(-0.85, 1.87, -1.47), "action": "flag"},
 		{"point": Vector3(-0.56, 0.96, -0.80), "action": "music"},
 		{"point": Vector3(-0.47, 0.87, -0.25), "action": "smoke"},
 		{"point": Vector3(0.65, 0.90, -0.22), "action": "beer"},
@@ -60,6 +62,17 @@ func verify() -> void:
 	]:
 		var pointer_target: Vector2 = room_camera.unproject_position(main.room.scene.to_global(sample.point))
 		assert(main.room._desk_target(pointer_target) == sample.action)
+	var lamp_pos := room_camera.unproject_position(main.room.scene.to_global(Vector3(-0.83, 1.23, -0.88)))
+	var flag_pos := room_camera.unproject_position(main.room.scene.to_global(Vector3(-0.85, 1.87, -1.47)))
+	main.room._handle_click(lamp_pos)
+	assert(not main.room.scene.lamp_on)
+	assert(not main.room.scene.get_node("DeskLampLight").visible and not main.room.scene.get_node("LampPool").visible)
+	main.room._handle_click(lamp_pos)
+	assert(main.room.scene.lamp_on and main.room.scene.get_node("DeskLampLight").visible and main.room.scene.get_node("LampPool").visible)
+	main.room._handle_click(flag_pos)
+	assert(main.room.scene.flag_germany and main.room.scene.get_node("GermanFlag").visible and not main.room.scene.get_node("FlagSun").visible)
+	main.room._handle_click(flag_pos)
+	assert(not main.room.scene.flag_germany and not main.room.scene.get_node("GermanFlag").visible and main.room.scene.get_node("FlagSun").visible)
 	var pointer := InputEventMouseMotion.new()
 	# Mover el cursor apunta; arrastrar con botón derecho controla la mirada.
 	var area: Vector2 = main.room.get_viewport().get_visible_rect().size

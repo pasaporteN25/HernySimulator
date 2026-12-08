@@ -27,6 +27,10 @@ var cig_arm: Node3D
 var beer_wrist: Marker3D
 var cig_wrist: Marker3D
 var hands := RoomHands.new()
+var lamp_on := true
+var flag_germany := false
+var lamp_glow_on: StandardMaterial3D
+var lamp_glow_off: StandardMaterial3D
 
 
 func _material(color: Color, emissive: bool = false) -> StandardMaterial3D:
@@ -296,7 +300,9 @@ func build() -> void:
 	var shade := _cylinder(self, "LampShade", Vector3(-0.83, 1.23, -0.88), 0.12, 0.14, shade_material)
 	(shade.mesh as CylinderMesh).top_radius = 0.065
 	_cylinder(self, "ShadeBinding", Vector3(-0.83, 1.163, -0.88), 0.121, 0.011, dim_gold)
-	_cylinder(self, "LampGlow", Vector3(-0.83, 1.155, -0.88), 0.105, 0.012, amber)
+	lamp_glow_on = _material(Color("ffb757"), true)
+	lamp_glow_off = _material(Color("8b806c"))
+	_cylinder(self, "LampGlow", Vector3(-0.83, 1.155, -0.88), 0.105, 0.012, lamp_glow_on)
 	_light(self, "DeskLampLight", Vector3(-0.80, 1.20, -0.78), Color("ffbc78"), 0.69, 2.2)
 	var lamp_pool := SpotLight3D.new()
 	lamp_pool.name = "LampPool"
@@ -346,6 +352,13 @@ func build() -> void:
 	_box(self, "FlagPoster", Vector3(-0.85, 1.87, -1.49), Vector3(0.55, 0.38, 0.025), blue)
 	_box(self, "FlagStripe", Vector3(-0.85, 1.87, -1.47), Vector3(0.55, 0.12, 0.01), cream)
 	_cylinder(self, "FlagSun", Vector3(-0.85, 1.87, -1.461), 0.032, 0.008, dim_gold).rotation.x = PI / 2.0
+	var germany := Node3D.new()
+	germany.name = "GermanFlag"
+	add_child(germany)
+	_box(germany, "Top", Vector3(-0.85, 1.997, -1.45), Vector3(0.55, 0.127, 0.01), _material(Color("16191e")))
+	_box(germany, "Middle", Vector3(-0.85, 1.87, -1.45), Vector3(0.55, 0.127, 0.01), _material(Color("bc3038")))
+	_box(germany, "Bottom", Vector3(-0.85, 1.743, -1.45), Vector3(0.55, 0.127, 0.01), _material(Color("efb73d")))
+	germany.visible = false
 	_box(self, "GamePoster", Vector3(0.85, 1.90, -1.49), Vector3(0.42, 0.57, 0.025), dark)
 	_box(self, "PosterMat", Vector3(0.85, 1.90, -1.474), Vector3(0.37, 0.52, 0.01), blue)
 	_box(self, "PosterHorizon", Vector3(0.85, 1.76, -1.462), Vector3(0.37, 0.10, 0.01), dim_gold)
@@ -433,6 +446,24 @@ func build() -> void:
 	cig_smoke = camera.transform * Transform3D(Basis.from_euler(Vector3(-0.65, 0, -0.75)), Vector3(-0.15, -0.13, -0.45))
 
 
+func set_lamp_on(on: bool) -> void:
+	lamp_on = on
+	get_node("DeskLampLight").visible = on
+	get_node("LampPool").visible = on
+	var shade := get_node("LampShade") as MeshInstance3D
+	(shade.material_override as StandardMaterial3D).emission_enabled = on
+	var glow := get_node("LampGlow") as MeshInstance3D
+	glow.material_override = lamp_glow_on if on else lamp_glow_off
+
+
+func set_flag_germany(germany: bool) -> void:
+	flag_germany = germany
+	get_node("FlagPoster").visible = not germany
+	get_node("FlagStripe").visible = not germany
+	get_node("FlagSun").visible = not germany
+	get_node("GermanFlag").visible = germany
+
+
 # El reloj del cuarto gobierna luz y cielo, sin sombras dinámicas costosas.
 func set_daylight(amount: float) -> void:
 	var day := clampf(amount, 0.0, 1.0)
@@ -449,5 +480,5 @@ func set_daylight(amount: float) -> void:
 
 
 func update_arms() -> void:
-	hands.pose_arm(beer_arm, beer_wrist, camera, -1.0)
+	hands.pose_arm(beer_arm, beer_wrist, camera, 1.0)
 	hands.pose_arm(cig_arm, cig_wrist, camera, -1.0)

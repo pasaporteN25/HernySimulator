@@ -32,6 +32,10 @@ const LOOK_SENSITIVITY := 0.0082
 
 # Cajas generosas para poder elegir los objetos pequeños a 384×216.
 const DESK_TARGETS := {
+	"lamp": [AABB(Vector3(-0.955, 1.15, -0.99), Vector3(0.25, 0.16, 0.23)),
+		AABB(Vector3(-0.855, 0.87, -0.905), Vector3(0.05, 0.28, 0.05)),
+		AABB(Vector3(-0.93, 0.81, -0.98), Vector3(0.20, 0.08, 0.20))],
+	"flag": [AABB(Vector3(-1.125, 1.68, -1.51), Vector3(0.55, 0.38, 0.07))],
 	"music": [AABB(Vector3(-0.64, 0.80, -0.91), Vector3(0.16, 0.33, 0.22)),
 		AABB(Vector3(0.48, 0.80, -0.91), Vector3(0.16, 0.33, 0.22))],
 	"smoke": [AABB(Vector3(-0.59, 0.82, -0.33), Vector3(0.23, 0.09, 0.17)),
@@ -283,6 +287,14 @@ func _handle_click(position: Vector2) -> void:
 			Sound.play("blip")
 		"music":
 			Sound.set_music_on(not Sound.music_on)
+			Sound.play("blip")
+		"lamp":
+			scene.set_lamp_on(not scene.lamp_on)
+			caption = Data.game.room.lines.lamp_on if scene.lamp_on else Data.game.room.lines.lamp_off
+			Sound.play("blip")
+		"flag":
+			scene.set_flag_germany(not scene.flag_germany)
+			caption = Data.game.room.lines.flag_germany if scene.flag_germany else Data.game.room.lines.flag_argentina
 			Sound.play("blip")
 		"smoke":
 			_do("smoke", "kb1")

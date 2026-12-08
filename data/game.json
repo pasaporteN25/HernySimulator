@@ -96,6 +96,10 @@
     "day_cycle_seconds": 600,
     "intro": "SÁBADO A LA NOCHE. ¿QUÉ HACEMOS?",
     "lines": {
+      "lamp_on": "QUE SE HAGA LA LUZ.",
+      "lamp_off": "MODO CUEVA ACTIVADO.",
+      "flag_germany": "¡ALEMANIA!",
+      "flag_argentina": "¡ARGENTINA!",
       "smoke": ["UNO SOLO Y DEJO.", "EL ÚLTIMO, EN SERIO.", "ESTE NO CUENTA.", "LA PIEZA YA PARECE UN VELATORIO.", "EL PAQUETE ESTÁ POR LA MITAD."],
       "beer": ["TIBIA, PERO ES MÍA.", "OTRO SORBITO.", "LA ESPUMA ES LO ÚNICO FRÍO.", "BRINDO POR NADIE.", "YA ES SOLO SALIVA CON GAS."],
       "pc": ["ABRO UNA PESTAÑA DE INCÓGNITO...", "SOLO POR CURIOSIDAD...", "¡TOMÁ, OTRA VEZ POR TRABAJO!"],
