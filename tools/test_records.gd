@@ -27,14 +27,29 @@ func verify() -> void:
 	main.session.players = [{"source": "kb1", "score": 900}, {"source": "kb2", "score": 800}]
 	main._begin_records("win")
 	assert(main.state == "record_entry" and main.record_pending.size() == 2)
-	main.record_letters[0] = 0
-	assert(main.record_name() == "A")
-	assert(main.leaderboard.add_score(main.record_name(), 900))
-	main.record_pending.pop_front()
-	main._next_record()
+	var typed_key := InputEventKey.new()
+	typed_key.pressed = true
+	typed_key.keycode = KEY_L
+	typed_key.unicode = 108
+	main._input(typed_key)
+	assert(main.record_name() == "L")
+	var backspace := InputEventKey.new()
+	backspace.pressed = true
+	backspace.keycode = KEY_BACKSPACE
+	main._input(backspace)
+	assert(main.record_name().is_empty())
+	main._input(typed_key)
+	var enter := InputEventKey.new()
+	enter.pressed = true
+	enter.keycode = KEY_ENTER
+	main._input(enter)
 	assert(main.state == "record_entry" and main.record_pending[0] == 1)
-	main.record_pending.pop_front()
-	main._next_record()
+	var second_key := InputEventKey.new()
+	second_key.pressed = true
+	second_key.keycode = KEY_J
+	second_key.unicode = 106
+	main._input(second_key)
+	main._input(enter)
 	assert(main.state == "room")
 	assert(main.room.PC_ACTIONS == ["sound", "exit", "play", "videos"])
 	assert(load("res://scripts/actors/skin.gd").head("hero1").resource_path.ends_with("head_recut.png"))
@@ -47,6 +62,8 @@ func verify() -> void:
 	assert(game_data.level.zones[2].graffiti == "FELIZ CUM")
 	assert(game_data.game.boss_lines.asador.taunts.size() == 3)
 	assert(game_data.game.boss_lines.asador.defeat.contains("PAROLACIA"))
+	assert(game_data.game.boss_lines.grill.name == "EL TANQUE DE JONY")
+	assert(game_data.game.boss_lines.grill.taunts[0].contains("PANCHO VENEZOLANO"))
 	assert(ShotScript.GRAVITY.molotov > 0.0 and ShotScript.EXPLOSIVE.molotov > 0.0)
 	var fan: Node3D = main.room.scene.fan
 	var fan_head: Node3D = fan.get_node("OscillatingHead")

@@ -21,6 +21,7 @@ var leaderboard := Leaderboard.new()
 var record_pending: Array[int] = []
 var record_letters: Array[int] = []
 var record_cursor := 0
+var record_typed_length := 0
 var record_return := ""
 var record_error := false
 var final_boss_loss := false
@@ -45,6 +46,31 @@ func _ready() -> void:
 		bot.setup(self, clampi(int(options.bot), 1, 2))
 	if options.has("warp"):
 		session.checkpoint = clampi(int(options.warp), 0, Data.level.checkpoints.size() - 1)
+
+func _input(event: InputEvent) -> void:
+	if state != "record_entry" or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_BACKSPACE:
+		if record_typed_length > 0:
+			record_typed_length -= 1
+			record_letters[record_typed_length] = -1
+			overlay.queue_redraw()
+		get_viewport().set_input_as_handled()
+		return
+	if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		_save_record()
+		get_viewport().set_input_as_handled()
+		return
+	if event.keycode == KEY_ESCAPE:
+		_skip_record()
+		get_viewport().set_input_as_handled()
+		return
+	var typed := String.chr(event.unicode).to_upper() if event.unicode > 0 else ""
+	if typed.length() == 1 and Leaderboard.ALPHABET.contains(typed) and record_typed_length < 10:
+		record_letters[record_typed_length] = Leaderboard.ALPHABET.find(typed)
+		record_typed_length += 1
+		overlay.queue_redraw()
+		get_viewport().set_input_as_handled()
 
 func _read_options() -> Dictionary:
 	var args: Array = Array(OS.get_cmdline_user_args())
@@ -232,6 +258,7 @@ func _next_record() -> void:
 	for i in 10:
 		record_letters.append(-1)
 	record_cursor = 0
+	record_typed_length = 0
 	record_error = false
 	go("record_entry")
 
@@ -246,6 +273,9 @@ func record_name() -> String:
 
 func _record_input() -> void:
 	var source: String = session.players[record_pending[0]].source
+	# El nombre se escribe directamente con el teclado; los joysticks conservan el selector.
+	if source.begins_with("kb"):
+		return
 	if Controls.pressed(source, "left"):
 		record_cursor = maxi(record_cursor - 1, 0)
 	elif Controls.pressed(source, "right"):
@@ -255,19 +285,31 @@ func _record_input() -> void:
 	elif Controls.pressed(source, "down"):
 		record_letters[record_cursor] = posmod(record_letters[record_cursor], Leaderboard.ALPHABET.length() + 1) - 1
 	elif Controls.pressed(source, "grenade"):
-		record_pending.pop_front()
-		_next_record()
+		_skip_record()
 		return
 	elif Controls.confirm_pressed(source) and not record_name().is_empty():
-		if leaderboard.add_score(record_name(), int(session.players[record_pending[0]].score)):
-			record_pending.pop_front()
-			_next_record()
-		else:
-			record_error = true
+		_save_record()
 		return
 	else:
 		return
 	Sound.play("blip")
+
+
+func _save_record() -> void:
+	if record_pending.is_empty() or record_name().is_empty():
+		return
+	if leaderboard.add_score(record_name(), int(session.players[record_pending[0]].score)):
+		record_pending.pop_front()
+		_next_record()
+	else:
+		record_error = true
+
+
+func _skip_record() -> void:
+	if record_pending.is_empty():
+		return
+	record_pending.pop_front()
+	_next_record()
 
 
 ## Prueba automática del menú de pausa (--bot=1 --pausetest): baja a MÚSICA, la apaga, baja a

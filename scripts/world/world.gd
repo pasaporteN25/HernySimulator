@@ -400,7 +400,7 @@ func _start_encounter(data: Dictionary) -> void:
 	queue = []
 	spawn_timer = 0.0
 	if data.has("boss"):
-		# Si ya cayó la parrilla, al continuar se retoma directo contra el asador.
+		# Si ya cayó el tanque, al continuar se retoma directo contra el asador.
 		var key: String = "asador" if data.boss == "grill" and session.get("grill_done", false) else data.boss
 		_spawn_boss(key, Vector2(cam_x + (VIEW + 90.0 if key != "asador" else 300.0), GROUND if key != "asador" else GROUND - 30.0))
 		Sound.music("boss")

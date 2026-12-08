@@ -16,9 +16,10 @@ func vulnerable() -> bool:
 	return state != "enter" and not dying
 
 func behave(delta: float) -> void:
-	_tick_dialogue(delta)
 	var haste := 0.7 if enraged() else 1.0
 	var target: Variant = world.random_player() if shots == 0 else world.nearest_player(pos)
+	if state != "enter" and state != "taunt":
+		taunt_time -= delta
 	if state in ["enter", "idle"] and target != null:
 		facing = 1 if target.pos.x > pos.x else -1
 	match state:
@@ -31,6 +32,13 @@ func behave(delta: float) -> void:
 			vel.x = 0.0
 			physics_move(delta)
 			if timer <= 0.0 and target != null:
+				var taunts: Array = Data.game.boss_lines.asador.taunts
+				if taunt_time <= 0.0 and taunt_index < taunts.size():
+					bubble = Data.fmt(str(taunts[taunt_index]))
+					taunt_index += 1
+					taunt_time = 10.0
+					next("taunt", 3.0)
+					return
 				var attack := pick(["jump", "punch", "dash", "lob"])
 				next(attack, {"jump": 1.0, "punch": 1.35, "dash": 0.8, "lob": 1.2}[attack])
 				if attack == "jump":
@@ -39,6 +47,12 @@ func behave(delta: float) -> void:
 					world.effect("word", pos + Vector2(0, -58), Data.fmt(Data.game.boss_lines.asador.punch_warning))
 				elif attack == "dash":
 					Sound.play("warning")
+		"taunt":
+			vel.x = 0.0
+			physics_move(delta)
+			if timer <= 0.0:
+				bubble = ""
+				next("idle", 0.7 * haste)
 		"jump":
 			physics_move(delta)
 			if on_ground and timer < 0.6:
@@ -84,24 +98,6 @@ func behave(delta: float) -> void:
 	pos.x = clampf(pos.x, world.cam_x + 20.0, world.cam_x + 364.0)
 
 
-func _tick_dialogue(delta: float) -> void:
-	if dying or state == "enter":
-		return
-	if bubble_time > 0.0:
-		bubble_time -= delta
-		if bubble_time <= 0.0:
-			bubble = ""
-	if world.banner_time > 0.0:
-		return
-	taunt_time -= delta
-	if taunt_time <= 0.0:
-		var taunts: Array = Data.game.boss_lines.asador.taunts
-		if not taunts.is_empty():
-			bubble = Data.fmt(str(taunts[taunt_index % taunts.size()]))
-			bubble_time = 2.8
-			taunt_index += 1
-		taunt_time = 8.5
-
 func _draw() -> void:
 	var ink := Color("16101e")
 	if state == "enter" and not dying:
@@ -124,7 +120,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0, -19), 0.0, Vector2(facing, 1))
 	var punching := state == "punch"
 	var extended := punching and timer <= 0.48
-	var hand := Vector2(24, -12) if extended else Vector2(11, -5)
+	var hand := Vector2(24, -12) if extended else Vector2(14, -14) if state == "taunt" else Vector2(11, -5)
 	draw_line(Vector2(0, -3), hand, ink, 7.0)
 	draw_line(Vector2(0, -3), hand, Color("e8b48a"), 4.0)
 	if punching:

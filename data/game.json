@@ -76,8 +76,8 @@
     "empty": "TODAVÍA NO HAY RÉCORDS",
     "entry_title": "¡NUEVO RÉCORD!",
     "entry_prompt": "J%d  PUNTOS %06d",
-    "entry_hint": "ARRIBA/ABAJO: LETRA  IZQ/DER: POSICIÓN",
-    "entry_save": "DISPARO: GUARDAR  GRANADA: OMITIR",
+    "entry_hint": "ESCRIBÍ TU NOMBRE (HASTA 10 LETRAS)",
+    "entry_save": "ENTER / DISPARO: GUARDAR  GRANADA: OMITIR",
     "entry_error": "NO SE PUDO GUARDAR. VOLVÉ A INTENTAR."
   },
 
@@ -126,7 +126,7 @@
 
   "boss_lines": {
     "bus":    { "name": "EL 549 DE {boss_bus}", "sign": "549 UNIVERSIDAD", "intro": "¡SIN SUBE NO VIAJA NADIE!", "defeat": "FIN DEL RECORRIDO..." },
-    "grill":  { "name": "LA PARRILLA BLINDADA",   "intro": "¡LA TORTA ES MÍA, PAPÁ!", "defeat": "¡MI PARRILLA! ¡TENÍA TRES CUOTAS!" },
+    "grill":  { "name": "EL TANQUE DE JONY", "intro": "¡LA TORTA ES MÍA, PAPÁ!", "defeat": "¡MI TANQUE! ¡TENÍA TRES CUOTAS!", "taunts": ["CÓMO ME COMERÍA UN PANCHO VENEZOLANO..."] },
     "asador": {
       "name": "{boss_final}",
       "intro": "AHORA ES PERSONAL.",
