@@ -109,6 +109,10 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(-50, -31), Vector2(-39, -40),
 		Vector2(39, -40), Vector2(49, -33), Vector2(46, -22), Vector2(-49, -22)]), armor)
 	draw_line(Vector2(-46, -30), Vector2(-37, -38), Color("a6b08a"), 2.0)
+	# El torso queda detrás de la torreta: Jony sale por la escotilla, no va parado arriba.
+	var driver_y := -51.0 + (sin(anim_t * 4.0) * 1.2 if state == "taunt" else 0.0)
+	CharSkin.draw(self, Data.game, "boss_final", "idle", anim_t, -1, shake + Vector2(3, driver_y))
+	draw_set_transform(shake)
 	# Cañón largo y grueso apuntando a los jugadores, con freno de boca.
 	draw_rect(Rect2(-79, -54, 43, 10), ink)
 	draw_rect(Rect2(-77, -52, 40, 6), Color("899078"))
@@ -126,7 +130,17 @@ func _draw() -> void:
 	Txt.draw(self, "JONY", Vector2(2, -33), Color("e1dfc3"), 1, 1)
 	for rivet in [Vector2(-42, -26), Vector2(39, -27), Vector2(-31, -38), Vector2(31, -36)]:
 		draw_circle(rivet, 1.2, Color("d0cfaf"))
+	# Los brazos quedan por encima del blindaje y agarran los dos mandos.
+	draw_line(Vector2(-4, -68), Vector2(-15, -58), ink, 6.0)
+	draw_line(Vector2(-4, -68), Vector2(-15, -58), Color("22202a"), 3.0)
+	draw_line(Vector2(9, -68), Vector2(18, -58), ink, 6.0)
+	draw_line(Vector2(9, -68), Vector2(18, -58), Color("22202a"), 3.0)
+	draw_rect(Rect2(-19, -63, 3, 9), ink)
+	draw_rect(Rect2(-18, -62, 1, 7), Color("b2b4ac"))
+	draw_rect(Rect2(17, -63, 3, 9), ink)
+	draw_rect(Rect2(18, -62, 1, 7), Color("b2b4ac"))
+	draw_circle(Vector2(-15, -58), 3.0, Color("e6b18a"))
+	draw_circle(Vector2(18, -58), 3.0, Color("e6b18a"))
+	draw_line(Vector2(-15, -58), Vector2(-17, -60), Color("b77e64"), 1.0)
+	draw_line(Vector2(18, -58), Vector2(17, -60), Color("b77e64"), 1.0)
 	draw_set_transform(Vector2.ZERO)
-	# Jony emerge de la escotilla durante la pausa de diálogo.
-	var rider_y := -73.0 + (sin(anim_t * 4.0) * 1.2 if state == "taunt" else 0.0)
-	CharSkin.draw(self, Data.game, "boss_final", "idle", anim_t, -1, shake + Vector2(3, rider_y))

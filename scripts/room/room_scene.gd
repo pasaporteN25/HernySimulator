@@ -12,6 +12,9 @@ var screen: MeshInstance3D
 var beer: Node3D
 var beer_rest: Transform3D
 var beer_drink: Transform3D
+var coffee: Node3D
+var coffee_rest: Transform3D
+var coffee_drink: Transform3D
 var cigarette: Node3D
 var cig_rest: Transform3D
 var cig_smoke: Transform3D
@@ -24,8 +27,10 @@ var window_light: OmniLight3D
 var daylight_key: DirectionalLight3D
 var beer_arm: Node3D
 var cig_arm: Node3D
+var coffee_arm: Node3D
 var beer_wrist: Marker3D
 var cig_wrist: Marker3D
+var coffee_wrist: Marker3D
 var hands := RoomHands.new()
 var lamp_on := true
 var flag_germany := false
@@ -315,11 +320,17 @@ func build() -> void:
 	lamp_pool.spot_angle_attenuation = 0.75
 	add_child(lamp_pool)
 	# Una taza baja da escala al escritorio y conserva libre la trayectoria de la lata.
-	_cylinder(self, "Mug", Vector3(0.89, 0.862, -0.32), 0.048, 0.10, cream)
-	_cylinder(self, "MugCoffee", Vector3(0.89, 0.914, -0.32), 0.038, 0.005, wood_trim)
-	_box(self, "MugHandleTop", Vector3(0.949, 0.88, -0.32), Vector3(0.025, 0.012, 0.018), cream)
-	_box(self, "MugHandleSide", Vector3(0.961, 0.859, -0.32), Vector3(0.012, 0.046, 0.018), cream)
-	_box(self, "MugHandleBottom", Vector3(0.949, 0.838, -0.32), Vector3(0.025, 0.012, 0.018), cream)
+	coffee = Node3D.new()
+	coffee.name = "Coffee"
+	coffee.position = Vector3(0.89, 0.862, -0.32)
+	add_child(coffee)
+	_cylinder(coffee, "Mug", Vector3.ZERO, 0.048, 0.10, cream)
+	_cylinder(coffee, "MugCoffee", Vector3(0, 0.052, 0), 0.038, 0.005, wood_trim)
+	_box(coffee, "MugHandleTop", Vector3(0.059, 0.018, 0), Vector3(0.025, 0.012, 0.018), cream)
+	_box(coffee, "MugHandleSide", Vector3(0.071, -0.003, 0), Vector3(0.012, 0.046, 0.018), cream)
+	_box(coffee, "MugHandleBottom", Vector3(0.059, -0.024, 0), Vector3(0.025, 0.012, 0.018), cream)
+	coffee_wrist = hands.coffee_grip(coffee)
+	coffee_rest = coffee.transform
 	# Ventana lateral: el paisaje se dibuja apenas delante de la pared.
 	_box(self, "WindowFrame", Vector3(-1.585, 1.65, -0.48), Vector3(0.06, 0.96, 1.12), wood)
 	daylight_sky = _material(Color("182039"), true)
@@ -437,12 +448,14 @@ func build() -> void:
 	# El rebote del escritorio mantiene legible la piel en las poses cerca de cámara.
 	_light(self, "DeskBounce", Vector3(0.03, 0.87, 0.39), Color("e5bfa5"), 0.47, 1.27)
 	beer_arm = hands.make_arm(self, "BeerArm")
+	coffee_arm = hands.make_arm(self, "CoffeeArm")
 	cig_arm = hands.make_arm(self, "CigaretteArm")
 	camera_home = camera.global_transform
 	var zoom := Transform3D(Basis.IDENTITY, Vector3(0, 1.23, -0.31))
 	camera_zoom = global_transform * zoom
 	set_daylight(0.12)
 	beer_drink = camera.transform * Transform3D(Basis.IDENTITY, Vector3(0.125, -0.20, -0.43))
+	coffee_drink = camera.transform * Transform3D(Basis(Vector3.RIGHT, 0.22), Vector3(0.17, -0.21, -0.41))
 	cig_smoke = camera.transform * Transform3D(Basis.from_euler(Vector3(-0.65, 0, -0.75)), Vector3(-0.15, -0.13, -0.45))
 
 
@@ -481,4 +494,5 @@ func set_daylight(amount: float) -> void:
 
 func update_arms() -> void:
 	hands.pose_arm(beer_arm, beer_wrist, camera, 1.0)
+	hands.pose_arm(coffee_arm, coffee_wrist, camera, 1.0)
 	hands.pose_arm(cig_arm, cig_wrist, camera, -1.0)

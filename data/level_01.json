@@ -2,7 +2,7 @@
   "_doc": "Todo el nivel sale de este archivo. x en píxeles. En 'encounters', x es donde se traba la cámara. Spawns: tipo@lado (r derecha, l izquierda, top cae de arriba, air vuela).",
   "length": 5760,
   "zones": [
-    { "x": 0,    "name": "LA CUADRA",              "bg": "zone1", "music": "level_action", "personal_stores": [1030] },
+    { "x": 0,    "name": "LA CUADRA",              "bg": "zone1", "music": "level_action", "personal_stores": [1030], "graffiti": "AGUANTE EL ASADO" },
     { "x": 1760, "name": "LA AVENIDA",             "bg": "zone2", "bus_stop_label": "549", "music": "level_action", "personal_stores": [2140, 3180] },
     { "x": 3640, "name": "LLAVALLOL",              "bg": "zone3", "club_type": "CLUB SOCIAL Y DEPORTIVO", "graffiti": "FELIZ CUM", "music": "level_final" }
   ],

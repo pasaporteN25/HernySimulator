@@ -104,6 +104,7 @@
       "flag_argentina": "¡ARGENTINA!",
       "smoke": ["UNO SOLO Y DEJO.", "EL ÚLTIMO, EN SERIO.", "ESTE NO CUENTA.", "LA PIEZA YA PARECE UN VELATORIO.", "EL PAQUETE ESTÁ POR LA MITAD."],
       "beer": ["TIBIA, PERO ES MÍA.", "OTRO SORBITO.", "LA ESPUMA ES LO ÚNICO FRÍO.", "BRINDO POR NADIE.", "YA ES SOLO SALIVA CON GAS."],
+      "coffee": ["PUAJ, ESTÁ HELADO."],
       "pc": ["ABRO UNA PESTAÑA DE INCÓGNITO...", "SOLO POR CURIOSIDAD...", "¡TOMÁ, OTRA VEZ POR TRABAJO!"],
       "pc_steps": ["BUSCANDO VIDEOS...", "CARGANDO...", "UN MOMENTO..."],
       "pc_browser_title": "PESTAÑA DE INCÓGNITO",
@@ -117,7 +118,7 @@
       "lose": "OTRA PARTIDA Y A DORMIR. (MENTIRA)",
       "limit": "YA FUE SUFICIENTE POR HOY."
     },
-    "counters": { "smoke": "CIGARRILLOS", "beer": "SORBOS", "pc": "PESTAÑAS" }
+    "counters": { "smoke": "CIGARRILLOS", "beer": "SORBOS", "coffee": "CAFÉ", "pc": "PESTAÑAS" }
   },
 
   "story": [

@@ -425,7 +425,8 @@ def make_zone(index, width):
             w = rng.randrange(70, 124)
             house(d, x, w, rng)
             x += w + 1
-        text(d, 880, GROUND - 22, "AGUANTE EL ASADO", rgb("f4f4f4"))
+        if zone.get("graffiti"):
+            text(d, 880, GROUND - 22, zone["graffiti"], rgb("f4f4f4"))
         text(d, 250, GROUND - 46, "FELIZ CUMPLE?", rgb("ffe066"))
         poles = list(range(60, width + 200, 260))
         cables(d, poles, rng)

@@ -12,7 +12,7 @@ var scene: Node3D
 var busy := false
 var caption := ""
 var fade := 0.0
-var counts := {"smoke": 0, "beer": 0, "pc": 0}
+var counts := {"smoke": 0, "beer": 0, "coffee": 0, "pc": 0}
 var time := 0.0
 
 var _viewport: SubViewport
@@ -41,6 +41,7 @@ const DESK_TARGETS := {
 	"smoke": [AABB(Vector3(-0.59, 0.82, -0.33), Vector3(0.23, 0.09, 0.17)),
 		AABB(Vector3(-0.76, 0.80, -0.32), Vector3(0.16, 0.08, 0.22))],
 	"beer": [AABB(Vector3(0.58, 0.80, -0.29), Vector3(0.14, 0.21, 0.14))],
+	"coffee": [AABB(Vector3(0.79, 0.79, -0.41), Vector3(0.20, 0.16, 0.18))],
 	"pc": [AABB(Vector3(-0.47, 0.91, -1.03), Vector3(0.94, 0.62, 0.27)),
 		AABB(Vector3(0.61, 0.80, -1.02), Vector3(0.3, 0.50, 0.46))],
 }
@@ -124,8 +125,10 @@ func enter(result := "") -> void:
 	scene.camera.current = true
 	scene.camera.global_transform = scene.camera_home
 	scene.beer.transform = scene.beer_rest
+	scene.coffee.transform = scene.coffee_rest
 	scene.cigarette.transform = scene.cig_rest
 	scene.beer.get_node("Hand").visible = false
+	scene.coffee.get_node("Hand").visible = false
 	scene.cigarette.get_node("Hand").visible = false
 	_screen.set_mode("desktop")
 	if _tween != null:
@@ -298,6 +301,8 @@ func _handle_click(position: Vector2) -> void:
 			_do("smoke", "kb1")
 		"beer":
 			_do("beer", "kb1")
+		"coffee":
+			_do("coffee", "kb1")
 
 
 func _close_pc() -> void:
@@ -348,6 +353,8 @@ func _do(id: String, source: String) -> void:
 			_smoke()
 		"beer":
 			_beer()
+		"coffee":
+			_coffee()
 		"pc":
 			_pc()
 		"play":
@@ -368,17 +375,22 @@ func _held_pose(home_pose: Transform3D) -> Transform3D:
 func _smoke() -> void:
 	counts.smoke += 1
 	caption = _line("smoke")
+	var raised := _held_pose(scene.cig_smoke)
+	var flick := raised * Transform3D(Basis(Vector3.RIGHT, -0.18), Vector3(0.008, -0.004, 0.006))
 	scene.cigarette.get_node("Hand").visible = true
 	Sound.play("lighter")
-	_tween.tween_property(scene.cigarette, "transform", _held_pose(scene.cig_smoke), 0.6).set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(scene.cigarette, "transform", raised, 0.66).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(Sound.play.bind("inhale"))
-	_tween.tween_method(_glow, 0.0, 1.0, 0.9)
+	_tween.tween_method(_glow, 0.0, 1.0, 0.62)
+	_tween.tween_interval(0.24)
+	_tween.tween_property(scene.cigarette, "transform", flick, 0.18).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(func() -> void:
 		Sound.play("exhale")
 		_exhale.restart()
 		_puff.restart())
-	_tween.tween_method(_glow, 1.0, 0.2, 1.4)
-	_tween.tween_property(scene.cigarette, "transform", scene.cig_rest, 0.6).set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(scene.cigarette, "transform", raised, 0.16)
+	_tween.tween_method(_glow, 1.0, 0.2, 1.0)
+	_tween.tween_property(scene.cigarette, "transform", scene.cig_rest, 0.66).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(func() -> void: scene.cigarette.get_node("Hand").visible = false)
 
 func _glow(amount: float) -> void:
@@ -404,6 +416,21 @@ func _beer() -> void:
 	_tween.tween_property(scene.beer, "transform", drink, 0.3)
 	_tween.tween_property(scene.beer, "transform", scene.beer_rest, 0.55).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(func() -> void: scene.beer.get_node("Hand").visible = false)
+
+
+func _coffee() -> void:
+	counts.coffee += 1
+	caption = _line("coffee")
+	var drink := _held_pose(scene.coffee_drink)
+	var sip_pose := drink * Transform3D(Basis(Vector3.RIGHT, 0.34), Vector3(0.0, 0.015, 0.0))
+	scene.coffee.get_node("Hand").visible = true
+	_tween.tween_property(scene.coffee, "transform", drink, 0.62).set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(scene.coffee, "transform", sip_pose, 0.24)
+	_tween.tween_callback(Sound.play.bind("sip"))
+	_tween.tween_interval(0.55)
+	_tween.tween_property(scene.coffee, "transform", drink, 0.22)
+	_tween.tween_property(scene.coffee, "transform", scene.coffee_rest, 0.64).set_trans(Tween.TRANS_SINE)
+	_tween.tween_callback(func() -> void: scene.coffee.get_node("Hand").visible = false)
 
 func _pc() -> void:
 	var seated_view: Transform3D = scene.camera.global_transform

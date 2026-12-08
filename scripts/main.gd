@@ -135,7 +135,7 @@ func _on_victory() -> void:
 		session.continues, str(session.players.map(func(p: Dictionary) -> int: return p.score))])
 	_clear_world()
 	go("victory")
-	Sound.music("party")
+	Sound.music("party", true)
 	if options.has("quit-on-end"):
 		get_tree().quit(0)
 

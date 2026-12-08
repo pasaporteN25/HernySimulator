@@ -61,7 +61,7 @@ func _room() -> void:
 	Txt.draw(self, room.header(), Vector2(6, 3), YELLOW)
 	var counters: Dictionary = Data.game.room.counters
 	var summary := ""
-	for id: String in ["smoke", "beer", "pc"]:
+	for id: String in ["smoke", "beer", "coffee", "pc"]:
 		summary += "%s %d   " % [counters[id], room.counts[id]]
 	Txt.draw(self, summary.strip_edges(), Vector2(378, 3), SKY, 1, 2)
 	draw_rect(Rect2(0, 200, 384, 16), Color(0.05, 0.02, 0.1, 0.78))

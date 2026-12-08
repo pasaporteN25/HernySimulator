@@ -86,7 +86,14 @@ func verify() -> void:
 	var game_data: Node = root.get_node("Data")
 	assert(game_data.level.zones[0].personal_stores.size() == 1)
 	assert(game_data.level.zones[1].personal_stores.size() == 2)
+	assert(game_data.level.zones[0].graffiti == "AGUANTE EL ASADO")
 	assert(game_data.game.party.references.rimini == "RIMINI")
+	var sound = root.get_node("Sound")
+	sound.music_on = false
+	sound.music("party", true)
+	assert(sound._music.playing)
+	sound.music_on = true
+	sound.music("title")
 	assert(game_data.game.enemies.moto.faces == ["jony_polo", "jony_espejo", "jony_teatro"])
 	assert(game_data.level.zones[1].bus_stop_label == "549")
 	assert(game_data.level.zones[2].name == "LLAVALLOL")
@@ -116,6 +123,7 @@ func verify() -> void:
 		{"point": Vector3(-0.56, 0.96, -0.80), "action": "music"},
 		{"point": Vector3(-0.47, 0.87, -0.25), "action": "smoke"},
 		{"point": Vector3(0.65, 0.90, -0.22), "action": "beer"},
+		{"point": Vector3(0.89, 0.90, -0.32), "action": "coffee"},
 		{"point": Vector3(0.0, 1.22, -0.91), "action": "pc"},
 	]:
 		var pointer_target: Vector2 = room_camera.unproject_position(main.room.scene.to_global(sample.point))
@@ -174,6 +182,14 @@ func verify() -> void:
 	beer_click.position = beer_target
 	main.room._input(beer_click)
 	assert(main.room.counts.beer == 1 and main.room.busy)
+	main.room.enter()
+	var coffee_target := camera.unproject_position(main.room.scene.to_global(Vector3(0.89, 0.90, -0.32)))
+	var coffee_click := InputEventMouseButton.new()
+	coffee_click.button_index = MOUSE_BUTTON_LEFT
+	coffee_click.pressed = true
+	coffee_click.position = coffee_target
+	main.room._input(coffee_click)
+	assert(main.room.counts.coffee == 1 and main.room.caption == "PUAJ, ESTÁ HELADO.")
 	main.room.enter()
 	var screen: MeshInstance3D = main.room.scene.screen
 	var screen_center := camera.unproject_position(screen.global_position)

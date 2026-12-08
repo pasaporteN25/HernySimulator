@@ -51,12 +51,12 @@ func play(sound: String, pitch := 1.0) -> void:
 	p.pitch_scale = pitch
 	p.play()
 
-func music(track: String) -> void:
+func music(track: String, ignore_music_setting := false) -> void:
 	if track == _music_name:
 		return
 	_music_name = track
 	_music.stop()
-	var stream := _stream(track) if track != "" and music_on else null
+	var stream := _stream(track) if track != "" and (music_on or ignore_music_setting) else null
 	if stream != null:
 		_music.stream = stream
 		_music.play()

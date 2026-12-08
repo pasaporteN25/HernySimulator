@@ -63,20 +63,21 @@ func cigarette_grip(prop: Node3D) -> Marker3D:
 
 	# El papel pasa entre dos yemas a distinta altura. Anular y meñique se
 	# recogen hacia la palma y dejan libre toda la punta del cigarrillo.
+	# Las dos yemas llegan hasta el papel y dejan la colilla pinzada, sin flotar.
 	var index_joint := Vector3(0.017, 0.013, -0.006)
-	var index_tip := Vector3(0.005, 0.026, -0.013)
+	var index_tip := Vector3(-0.002, 0.026, -0.004)
 	field.digit([Vector3(-0.013, -0.025, 0.011), Vector3(0.013, -0.009, 0.009),
 		index_joint, index_tip], 0.0104, 0.0079)
-	var middle_joint := Vector3(-0.010, 0.014, 0.022)
-	var middle_tip := Vector3(-0.003, 0.027, 0.013)
+	var middle_joint := Vector3(-0.010, 0.014, 0.018)
+	var middle_tip := Vector3(-0.002, 0.027, 0.006)
 	field.digit([Vector3(-0.032, -0.024, 0.011), Vector3(-0.021, -0.003, 0.021),
 		middle_joint, middle_tip], 0.0107, 0.0083)
 	field.digit([Vector3(-0.052, -0.028, 0.002), Vector3(-0.050, -0.008, 0.005),
 		Vector3(-0.046, -0.007, -0.014), Vector3(-0.039, -0.021, -0.017)], 0.0098, 0.0075)
 	field.digit([Vector3(-0.066, -0.041, -0.003), Vector3(-0.069, -0.026, -0.006),
 		Vector3(-0.066, -0.022, -0.023), Vector3(-0.058, -0.032, -0.026)], 0.0088, 0.0068)
-	var thumb_joint := Vector3(0.004, -0.012, -0.018)
-	var thumb_tip := Vector3(0.009, 0.018, 0.018)
+	var thumb_joint := Vector3(0.004, -0.012, -0.014)
+	var thumb_tip := Vector3(0.005, 0.018, 0.004)
 	field.digit([Vector3(-0.038, -0.064, 0.006), Vector3(-0.019, -0.050, -0.007),
 		thumb_joint, thumb_tip], 0.0128, 0.0093)
 	_make_skin(hand, field, [
@@ -88,6 +89,31 @@ func cigarette_grip(prop: Node3D) -> Marker3D:
 			Vector3(0.68, 0.03, -0.73), Vector2(0.0075, 0.0061)],
 	])
 	return _wrist(hand, CIGARETTE_WRIST, Vector3(0.77, -0.57, 0.28))
+
+
+func coffee_grip(prop: Node3D) -> Marker3D:
+	var hand := _hand(prop)
+	var field := HandVolume.new(Vector3(0.018, -0.075, -0.035), Vector3(0.132, 0.070, 0.092))
+	# Palma del lado del asa; los dedos cierran el aro alrededor de la manija.
+	field.pad(Vector3(0.085, -0.002, 0.025), Vector3(0.032, 0.043, 0.041), Vector3(0.10, -0.18, 0.12))
+	field.pad(Vector3(0.069, 0.023, 0.018), Vector3(0.023, 0.026, 0.034), Vector3(-0.20, 0.18, 0.0))
+	var nails: Array = []
+	for finger in 3:
+		var y := 0.025 - finger * 0.021
+		var knuckle := Vector3(0.078, y + 0.018, -0.004)
+		var bend := Vector3(0.101, y + 0.012, 0.018)
+		var joint := Vector3(0.105, y - 0.002, 0.039)
+		var tip := Vector3(0.075, y - 0.010, 0.046)
+		field.digit([knuckle, bend, joint, tip], 0.0104 - finger * 0.0005, 0.0075)
+		nails.append([joint.lerp(tip, 0.72), (tip - joint).normalized(), Vector3(0, 0.1, 1), Vector2(0.0058, 0.0050)])
+	var thumb_joint := Vector3(0.053, 0.034, 0.050)
+	var thumb_tip := Vector3(0.072, 0.020, 0.042)
+	field.digit([Vector3(0.045, -0.027, 0.066), Vector3(0.043, 0.005, 0.065),
+		thumb_joint, thumb_tip], 0.012, 0.0082)
+	nails.append([thumb_joint.lerp(thumb_tip, 0.78), (thumb_tip - thumb_joint).normalized(),
+		Vector3(0.2, 0.3, 0.93), Vector2(0.0064, 0.0054)])
+	_make_skin(hand, field, nails)
+	return _wrist(hand, Vector3(0.103, -0.006, 0.018), Vector3(0.35, 0.0, -0.94))
 
 
 func _make_skin(hand: Node3D, field: HandVolume, nails: Array) -> void:
